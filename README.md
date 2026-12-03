@@ -5,7 +5,7 @@ App para las brigadas de RD (fibra) que hace los dos entregables de cada PON des
 - **Plano AS-BUILT**: sobre el plano vacío del encargado (apaisado o vertical) pone las etiquetas de los tramos y rellena la tabla (semana, proyecto, brigada, PON, estado, UUII, metros por tramo en CAN / FACH / INT / POS / MALL y total).
 - **Plano DIN**: sobre las dos plantillas originales de DIGI (2 o 4 verticales), sin modificarlas. Al poner la CTO rellena calle, números, dirección, PON, UUII y portales con la capa de edificios; todo se puede cambiar, porque replanteo a veces se equivoca.
 
-Web: https://laeurelius.github.io/planos-rd/ (también hay APK para Android).
+Se usa como app de Android (APK). El APK no está en el repositorio: se genera con los pasos de "Desarrollo".
 
 ## Usarla en otra ciudad o provincia
 
