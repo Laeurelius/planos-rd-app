@@ -12,6 +12,7 @@ import { Dins } from './din/Dins.js';
 import type { Archivo } from './entregar/archivos.js';
 import { Entregar, type Compartir } from './entregar/Entregar.js';
 import { Plano, type Renderizar } from './plano/Plano.js';
+import { AvisoGuardado, useGuardado } from './guardado.js';
 import { Icono } from './iconos.js';
 import { Medidas } from './medidas/Medidas.js';
 import { Tramos } from './Tramos.js';
@@ -60,9 +61,7 @@ export const Editor = ({ inicial, servicios, alVolver }: Props): JSX.Element => 
   const [proyecto, enviar] = useReducer(reductor, inicial);
   const [pestana, setPestana] = useState<Pestana>('datos');
   const [bytes, setBytes] = usePlano(almacen, inicial);
-  useEffect(() => {
-    void almacen.guardar(proyecto);
-  }, [almacen, proyecto]);
+  const guardado = useGuardado(proyecto, almacen.guardar);
   const alCargarPlano = (nuevos: Uint8Array, nombre: string): void => {
     const id = proyecto.plano?.id ?? nuevoId();
     setBytes(nuevos);
@@ -88,7 +87,10 @@ export const Editor = ({ inicial, servicios, alVolver }: Props): JSX.Element => 
         <button type="button" class="volver" onClick={alVolver}>
           ← PONs
         </button>
-        <h1>{proyecto.ficha.pon === '' ? 'PON sin nombre' : proyecto.ficha.pon}</h1>
+        <div class="titulo">
+          <h1>{proyecto.ficha.pon === '' ? 'PON sin nombre' : proyecto.ficha.pon}</h1>
+          <AvisoGuardado estado={guardado} />
+        </div>
       </header>
       <main key={pestana}>{contenido[pestana]()}</main>
       <nav class="pestanas">

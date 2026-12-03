@@ -1,0 +1,63 @@
+/* Aviso de guardado bajo el nombre del PON: discreto, y en rojo claro si falla. */
+.cabecera .titulo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.cabecera .titulo h1 {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guardado {
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.18);
+  color: white;
+  transition: opacity 0.3s;
+}
+
+.guardado.guardando {
+  opacity: 0.75;
+}
+
+.guardado.error {
+  background: #ffe3e0;
+  color: #a4161a;
+}
+
+/* DIN: botones de planta para marcar dónde van las CD, en una rejilla cómoda para el pulgar. */
+.plantas-cd {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.2rem, 1fr));
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  padding: 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+}
+
+.plantas-cd legend {
+  padding: 0 0.3rem;
+  font-weight: 600;
+}
+
+.plantas-cd .pista {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.plantas-cd .chip {
+  min-height: 2.6rem;
+  padding: 0.3rem;
+  font-weight: 600;
+}

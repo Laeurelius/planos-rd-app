@@ -164,32 +164,46 @@ describe('Verticales del DIN', () => {
     expect(verticales(otro)).toEqual([r1]);
   });
 
-  it('cambia las plantas y sus viviendas', () => {
+  it('enseña todas las plantas de la plantilla, de la baja a la 10, para rellenarlas', () => {
     const enviar = montar([conVerticales()]);
-    escribir(enN('Plantas (con la baja)', 1), '2');
+    expect(screen.getAllByLabelText('PLANTA BAJA')).toHaveLength(2);
+    expect(screen.getAllByLabelText('PLANTA 10')).toHaveLength(2);
+    expect(screen.queryByLabelText('PLANTA 11')).toBeNull();
+    escribir(enN('PLANTA 5', 1), 'A,B');
     escribir(enN('PLANTA BAJA', 0), 'A,B,C');
     escribir(enN('Locales', 1), '2');
-    expect(verticales(enviar, 0)).toEqual([r1, { ...r2, plantas: [planta('A'), planta('A')] }]);
+    const vacia = planta('');
+    expect(verticales(enviar, 0)).toEqual([r1, { ...r2, plantas: [planta('A'), planta('A'), planta('A'), vacia, vacia, planta('A,B')] }]);
     expect(verticales(enviar, 1)).toEqual([{ ...r1, plantas: [planta('A,B,C'), planta('A,B,C')] }, r2]);
     expect(verticales(enviar, 2)).toEqual([{ ...r1, plantas: [planta('A,B'), planta('A,B,C', 2)] }, r2]);
   });
 
-  it('al quitar plantas se quitan sus CD elegidas', () => {
+  it('deja añadir plantas por encima de la 10 y quitarlas', () => {
     const enviar = montar([conVerticales()]);
-    escribir(enN('Plantas (con la baja)', 0), '1');
-    expect(verticales(enviar)).toEqual([{ ...r1, plantas: [planta('A,B')], cds: [] }, r2]);
+    expect(screen.queryByRole('button', { name: /Quitar PLANTA/ })).toBeNull();
+    fireEvent.click(enesimo(screen.getAllByRole('button', { name: 'Añadir planta' }), 0));
+    const once = verticales(enviar) as { plantas: unknown[] }[];
+    expect(once[0]?.plantas).toHaveLength(12);
+    cleanup();
+    const alta = vertical({ id: 'r1', plantas: Array.from({ length: 12 }, () => planta('A')), cds: [0, 11] });
+    const otro = montar([din114680({ verticales: [alta] })]);
+    expect(screen.getByLabelText('PLANTA 11')).toBeTruthy();
+    pulsar('Quitar PLANTA 11');
+    expect(verticales(otro)).toEqual([{ ...alta, plantas: alta.plantas.slice(0, 11), cds: [0] }]);
   });
 
-  it('pone y quita CDs y vuelve a la propuesta', () => {
+  it('elige en qué plantas van las CD y vuelve a la propuesta', () => {
     const enviar = montar([conVerticales()]);
+    expect(enN('CD en PLANTA 1', 0).getAttribute('aria-pressed')).toBe('true');
+    expect(enN('CD en PLANTA BAJA', 0).getAttribute('aria-pressed')).toBe('false');
     expect(screen.queryAllByRole('button', { name: 'Volver a la propuesta' })).toHaveLength(1);
-    fireEvent.click(enN('CD', 0));
-    fireEvent.click(enN('CD', 1));
-    fireEvent.click(enN('CD', 2));
+    fireEvent.click(enN('CD en PLANTA BAJA', 0));
+    fireEvent.click(enN('CD en PLANTA 1', 0));
+    fireEvent.click(enN('CD en PLANTA 7', 1));
     pulsar('Volver a la propuesta');
     expect(verticales(enviar, 0)).toEqual([{ ...r1, cds: [0, 1] }, r2]);
     expect(verticales(enviar, 1)).toEqual([{ ...r1, cds: [] }, r2]);
-    expect(verticales(enviar, 2)).toEqual([r1, { ...r2, cds: [] }]);
+    expect((verticales(enviar, 2) as { cds: unknown }[])[1]?.cds).toEqual([0, 7]);
     expect(verticales(enviar, 3)).toEqual([{ ...r1, cds: null }, r2]);
   });
 

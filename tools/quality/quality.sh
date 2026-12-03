@@ -18,8 +18,11 @@ step "CRAP (< 6 por función)"
 npx tsx tools/quality/bin/crap.ts
 
 step "Duplicación / DRY (< 0,5%)"
-npx jscpd --silent || { npx jscpd; exit 1; }
-npx jscpd | tail -n 4
+# jscpd 4 (JavaScript puro): la 5 trae un .exe que el Control de aplicaciones de Windows bloquea.
+# Las opciones van aquí porque la 4 no aplica "path" ni "format" del .jscpd.json.
+DRY=(src tests tools --format "typescript,tsx" --threshold 0.5 --min-tokens 40 --min-lines 4)
+npx jscpd "${DRY[@]}" --silent || { npx jscpd "${DRY[@]}"; exit 1; }
+npx jscpd "${DRY[@]}" | grep -E "Found|Total:"
 
 step "Longitud de ficheros (< 300 líneas)"
 npx tsx tools/quality/bin/file-lines.ts

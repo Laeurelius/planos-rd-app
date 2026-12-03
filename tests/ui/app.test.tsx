@@ -132,6 +132,34 @@ describe('App', () => {
     });
   });
 
+  it('dice si los cambios están guardados en el móvil', async () => {
+    const { almacen } = await montar();
+    await screen.findByText(/Todavía no hay/);
+    pulsar('Nuevo PON');
+    const estado = await screen.findByRole('status');
+    await waitFor(() => {
+      expect(estado.textContent).toBe('✓ Guardado en el móvil');
+    });
+    let terminar = (): void => undefined;
+    vi.spyOn(almacen, 'guardar').mockReturnValueOnce(new Promise((r) => { terminar = r; }));
+    fireEvent.input(screen.getByLabelText('PON'), { target: { value: 'A7' } });
+    expect(screen.getByRole('status').textContent).toBe('Guardando…');
+    void act(() => { terminar(); });
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toBe('✓ Guardado en el móvil');
+    });
+  });
+
+  it('avisa si no se ha podido guardar', async () => {
+    const { almacen } = await montar();
+    await screen.findByText(/Todavía no hay/);
+    vi.spyOn(almacen, 'guardar').mockRejectedValue(new Error('lleno'));
+    pulsar('Nuevo PON');
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).toBe('⚠ No se ha podido guardar: lleno');
+    });
+  });
+
   it('borra un PON solo si se confirma', async () => {
     vi.stubGlobal('confirm', vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true));
     const { almacen } = await montar((a) => a.guardar(proyecto({ ficha: { ...proyecto().ficha, pon: 'A1' } })));
