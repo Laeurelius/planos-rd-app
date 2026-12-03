@@ -1,0 +1,17 @@
+{
+  "name": "Planos DIGI · AS-BUILT y DIN",
+  "short_name": "Planos DIGI",
+  "description": "AS-BUILT y DIN de la brigada de RD, también sin cobertura",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f6",
+  "theme_color": "#0073bf",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

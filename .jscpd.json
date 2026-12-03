@@ -1,0 +1,10 @@
+{
+  "threshold": 0.5,
+  "path": ["src", "tests", "tools"],
+  "format": ["typescript", "tsx"],
+  "minTokens": 40,
+  "minLines": 4,
+  "reporters": ["console"],
+  "absolute": false,
+  "gitignore": true
+}

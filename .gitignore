@@ -1,0 +1,19 @@
+node_modules/
+coverage/
+dist/
+# Planos y datos reales de obra: no se versionan
+datos/
+*.pdf
+# Las plantillas DIN en blanco de DIGI sí van: la app las rellena
+!src/din/plantillas/*.pdf
+
+# Firma del APK (secreta)
+*.jks
+firma.properties
+
+# APK compilados
+*.apk
+entregas/
+
+# Ajustes locales del editor/Claude
+.claude/

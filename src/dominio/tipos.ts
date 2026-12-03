@@ -1,0 +1,67 @@
+/** Código del manual de replanteo para la malla (X = subconducto o cable a pelo). */
+export type CodigoMalla = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'X';
+
+export const CODIGOS_MALLA: readonly CodigoMalla[] = ['A', 'B', 'C', 'D', 'E', 'F', 'X'];
+
+export interface Malla {
+  readonly metros: number;
+  readonly codigo: CodigoMalla;
+}
+
+/** Un tramo de cable de 12FO entre dos CTO o cámaras. Los metros de malla van dentro del canalizado. */
+export interface Tramo {
+  readonly id: string;
+  readonly origen: string;
+  readonly destino: string;
+  readonly can: number;
+  readonly fach: number;
+  readonly int: number;
+  readonly pos: number;
+  readonly malla: Malla | null;
+  /** Fachada con bridas metálicas porque no dejan taladrar. */
+  readonly embridado: boolean;
+}
+
+export interface Cto {
+  readonly codigo: string;
+  readonly uuii: number;
+  readonly instalada: boolean;
+}
+
+export type Estado = 'Completo' | 'Incompleto';
+
+export interface Ficha {
+  readonly semana: string;
+  readonly proyecto: string;
+  readonly brigada: string;
+  readonly pon: string;
+  readonly estado: Estado;
+  readonly modificaciones: string;
+}
+
+/** Punto en una página, en puntos y con el origen arriba a la izquierda. */
+export interface Punto {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface Rect {
+  readonly x: number;
+  readonly y: number;
+  readonly ancho: number;
+  readonly alto: number;
+}
+
+/** Lo que se pinta encima del mapa del plano. */
+export type Marca =
+  | { readonly tipo: 'etiqueta'; readonly id: string; readonly tramoId: string; readonly pos: Punto; readonly flecha: Punto | null }
+  | { readonly tipo: 'nota'; readonly id: string; readonly texto: string; readonly pos: Punto; readonly flecha: Punto | null }
+  | { readonly tipo: 'embridado'; readonly id: string; readonly puntos: readonly Punto[] }
+  /** Recorrido nuevo dibujado por la brigada cuando el de replanteo no se puede hacer (azul continuo). */
+  | { readonly tipo: 'recorrido'; readonly id: string; readonly puntos: readonly Punto[] }
+  | { readonly tipo: 'noViable'; readonly id: string; readonly pos: Punto };
+
+export interface Totales {
+  readonly fibra: number;
+  readonly malla: number;
+}

@@ -1,0 +1,279 @@
+/*
+ * Capa visual: degradados, sombras suaves, esquinas redondeadas y pequeñas animaciones
+ * (entrar en una pestaña, pulsar un botón, el micrófono escuchando). Va encima de base y pantallas.
+ */
+:root {
+  --azul: #0a6cd6;
+  --azul-oscuro: #0a3d8f;
+  --turquesa: #12b5c9;
+  --azul-claro: #e8f1fd;
+  --fondo: #f2f5fa;
+  --borde: #dde3ec;
+  --degradado: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul) 55%, var(--turquesa) 100%);
+  --sombra: 0 1px 2px rgb(16 37 74 / 0.06), 0 4px 14px rgb(16 37 74 / 0.07);
+  --sombra-alta: 0 2px 4px rgb(16 37 74 / 0.08), 0 10px 28px rgb(16 37 74 / 0.14);
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radio: 14px;
+}
+
+body {
+  background: var(--fondo);
+}
+
+/* Cabecera con degradado y esquinas redondeadas abajo. */
+.cabecera {
+  background: var(--degradado);
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 6px 20px rgb(10 61 143 / 0.25);
+  padding-bottom: 0.7rem;
+}
+
+.inicio .cabecera {
+  padding: calc(1.6rem + env(safe-area-inset-top)) 1.25rem 1.6rem;
+  border-radius: 0 0 28px 28px;
+}
+
+.inicio .cabecera h1 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.cabecera .volver {
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+/* Botones: redondeados, con relieve, y se hunden un poco al pulsarlos. */
+button,
+.boton {
+  border-radius: 12px;
+  border-color: var(--borde);
+  box-shadow: 0 1px 2px rgb(16 37 74 / 0.05);
+  transition:
+    transform 0.15s var(--curva),
+    background-color 0.2s,
+    box-shadow 0.2s,
+    color 0.2s;
+}
+
+button:active:not(:disabled),
+.boton:active {
+  transform: scale(0.96);
+}
+
+button.principal,
+button[aria-pressed='true'] {
+  background: var(--degradado);
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgb(10 108 214 / 0.35);
+}
+
+button.peligro {
+  border-color: transparent;
+  background: #fdecec;
+}
+
+/* Campos rellenos que se iluminan al escribir. */
+input,
+select,
+textarea {
+  border-radius: 12px;
+  border-color: transparent;
+  background: #eef2f8;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--azul);
+  background: white;
+  box-shadow: 0 0 0 4px rgb(10 108 214 / 0.15);
+}
+
+/* Tarjetas flotando sobre el fondo, sin borde. */
+.tarjeta,
+.lista-pon .pon,
+.capas,
+.marco-plano,
+.vista-din {
+  border: 0;
+  border-radius: var(--radio);
+  background: white;
+  box-shadow: var(--sombra);
+}
+
+.capas {
+  padding: 0.25rem 1rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.resumen {
+  background: linear-gradient(135deg, var(--azul-claro), #e3f8fb);
+  border-radius: var(--radio);
+}
+
+.avisos,
+.aviso {
+  border: 0;
+  border-left: 4px solid var(--naranja);
+  border-radius: 12px;
+}
+
+/* Lista de PON: cada uno con su insignia redonda. */
+.lista-pon .pon {
+  position: relative;
+  padding: 0.85rem 1rem 0.85rem 3.6rem;
+  min-height: 64px;
+}
+
+.lista-pon .pon::before {
+  content: 'PON';
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  translate: 0 -50%;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--degradado);
+  color: white;
+  font-size: 0.6rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.lista-pon .peligro {
+  border-radius: var(--radio);
+}
+
+.lista-pon li {
+  animation: entrar 0.35s var(--curva) both;
+}
+
+.lista-pon li:nth-child(2) { animation-delay: 0.04s; }
+.lista-pon li:nth-child(3) { animation-delay: 0.08s; }
+.lista-pon li:nth-child(4) { animation-delay: 0.12s; }
+.lista-pon li:nth-child(n + 5) { animation-delay: 0.16s; }
+
+/* Barra de pestañas de cristal, con una píldora detrás del icono de la pestaña activa. */
+.pestanas {
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  border-top: 0;
+  box-shadow: 0 -4px 20px rgb(16 37 74 / 0.08);
+}
+
+.pestanas button,
+.pestanas button[aria-pressed='true'] {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pestanas svg {
+  width: 52px;
+  height: 30px;
+  padding: 3px 14px;
+  border-radius: 999px;
+  transition:
+    background-color 0.25s var(--curva),
+    transform 0.25s var(--curva);
+}
+
+.pestanas button[aria-pressed='true'] {
+  color: var(--azul-oscuro);
+}
+
+.pestanas button[aria-pressed='true'] svg {
+  background: #d3e4fb;
+  transform: translateY(-1px);
+}
+
+/* Al cambiar de pestaña el contenido entra deslizándose. */
+.editor > main,
+.inicio > main {
+  animation: entrar 0.3s var(--curva) both;
+}
+
+.burbuja {
+  background: linear-gradient(135deg, #d9ecff, #ccf1f6);
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: var(--sombra);
+  animation: aparecer 0.25s var(--curva) both;
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/* Micrófono de dictado dentro de cada campo, a la derecha. */
+.con-voz {
+  position: relative;
+}
+
+.con-voz > input,
+.con-voz > textarea {
+  padding-right: 2.7rem;
+}
+
+button.microfono,
+button.microfono[aria-pressed='true'] {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--azul);
+}
+
+button.microfono[aria-pressed='true'] {
+  background: #e53935;
+  color: white;
+  animation: escuchar 1.2s ease-out infinite;
+}
+
+@keyframes escuchar {
+  from {
+    box-shadow: 0 0 0 0 rgb(229 57 53 / 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(229 57 53 / 0);
+  }
+}
+
+.fallo-voz {
+  margin: 0.2rem 0 0;
+  color: var(--rojo);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

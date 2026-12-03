@@ -1,0 +1,84 @@
+/* Chat de medidas: burbujas como en el grupo y tarjetas de tiradas. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  margin: 0.5rem 0;
+}
+
+.chat .pista {
+  align-self: stretch;
+}
+
+.burbuja {
+  position: relative;
+  max-width: 85%;
+  background: #dcf3ff;
+  border-radius: 12px 12px 2px 12px;
+  padding: 0.5rem 2.4rem 1.2rem 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.burbuja p {
+  margin: 0;
+  white-space: pre-line;
+  font-weight: 600;
+}
+
+.burbuja time {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.2rem;
+  font-size: 0.72rem;
+  color: var(--gris);
+}
+
+.burbuja button {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.1rem;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gris);
+  font-size: 1.2rem;
+}
+
+.entrada-chat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.entrada-chat textarea {
+  font-family: inherit;
+}
+
+.tiradas h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.tirada p {
+  margin: 0.3rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tirada .hecha {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.tiradas > button {
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.bobina {
+  margin: 0.3rem 0;
+  font-weight: 600;
+}

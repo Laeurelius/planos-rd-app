@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Planos DIGI</string>
+    <string name="title_activity_main">Planos DIGI</string>
+    <string name="package_name">com.laeurelius.planosrd</string>
+    <string name="custom_url_scheme">com.laeurelius.planosrd</string>
+</resources>

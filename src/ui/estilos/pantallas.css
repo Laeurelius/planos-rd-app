@@ -1,0 +1,231 @@
+/* Pantallas: rejillas, tarjetas, plano, DIN y entrega. */
+
+/* Rejillas: una columna en el móvil, varias si cabe. */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+
+/* Tramo: Desde/Hasta, luego los cuatro metros en una fila y debajo la malla. */
+.rejilla.dos {
+  grid-template-columns: 1fr 1fr;
+}
+
+.rejilla.metros {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.rejilla.malla {
+  grid-template-columns: 1fr 1fr;
+}
+
+.rejilla.metros input {
+  text-align: center;
+  padding-inline: 0.25rem;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 1fr 5.5rem auto auto;
+  gap: 0.5rem;
+  align-items: end;
+  margin: 0.5rem 0;
+}
+
+.tarjeta {
+  background: white;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 0.6rem;
+  margin: 0.6rem 0;
+}
+
+.tarjeta > header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tarjeta > header button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+
+.resumen {
+  font-weight: 600;
+  background: var(--azul-claro);
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.avisos {
+  margin: 0.5rem 0;
+  padding: 0.75rem 0.75rem 0.75rem 2rem;
+  background: #fff7e6;
+  border: 1px solid var(--naranja);
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.aviso {
+  margin: 1rem;
+  padding: 0.75rem;
+  background: #fff7e6;
+  border: 1px solid var(--naranja);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.pista {
+  color: var(--gris);
+  font-size: 0.9rem;
+}
+
+.ok {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.error {
+  color: var(--rojo);
+  font-weight: 600;
+}
+
+/* Inicio */
+.lista-pon {
+  list-style: none;
+  padding: 0;
+}
+
+.lista-pon li {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.lista-pon .pon {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.6rem 1rem;
+  text-align: left;
+}
+
+.lista-pon .pon span {
+  font-size: 0.8rem;
+  color: var(--gris);
+}
+
+/* Plano: la barra de herramientas se desliza de lado en el móvil. */
+.barra {
+  position: sticky;
+  top: calc(64px + env(safe-area-inset-top));
+  z-index: 1;
+  background: var(--fondo);
+  padding: 0.25rem 0;
+}
+
+.herramientas {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
+}
+
+.herramientas button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin: 0.25rem 0;
+}
+
+.zoom button {
+  min-width: var(--toque);
+  font-size: 1.3rem;
+}
+
+.marco-plano {
+  overflow: auto;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: white;
+  max-height: 70vh;
+  /* El pellizco lo maneja la app (solo amplía el plano); el navegador solo desplaza. */
+  touch-action: pan-x pan-y;
+}
+
+.hoja-plano {
+  position: relative;
+  min-width: 100%;
+}
+
+.hoja-plano img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hoja-plano svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Dibujando el recorrido: el dedo pinta en vez de mover el plano. */
+.hoja-plano svg.dibujando {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* DIN */
+.lista-din {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.lista-din button {
+  flex-shrink: 0;
+}
+
+.vista-din {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  margin-top: 1rem;
+  background: white;
+}
+
+.editor-din > button {
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+/* Entregar */
+.botones-entrega {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.botones-entrega button {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.botones-entrega button.principal {
+  justify-content: center;
+}

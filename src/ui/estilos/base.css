@@ -1,0 +1,228 @@
+/* Pensado primero para el móvil (una columna, dedos grandes); en tablet se abre en rejilla. */
+:root {
+  --azul: #0073bf;
+  --azul-claro: #e6f1f9;
+  --rojo: #c62828;
+  --naranja: #ff8000;
+  --gris: #4b5563;
+  --tinta: #111827;
+  --borde: #d1d5db;
+  --fondo: #f3f4f6;
+  --toque: 46px;
+  --abajo: calc(64px + env(safe-area-inset-bottom));
+  font-family: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+  background: var(--fondo);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.15rem;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+h2 {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gris);
+  margin: 1.1rem 0 0.4rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 0;
+  flex: 1;
+}
+
+/* Botones y campos del tamaño de un dedo (16 px evita el zoom automático de iPhone). */
+button,
+.boton {
+  min-height: var(--toque);
+  padding: 0 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+button[aria-pressed='true'] {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: white;
+}
+
+button.principal {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: white;
+  font-weight: 600;
+  width: 100%;
+}
+
+button.peligro {
+  color: var(--rojo);
+  min-width: var(--toque);
+  padding: 0;
+}
+
+.boton input[type='file'] {
+  display: none;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: var(--toque);
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  background: white;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--gris);
+  min-width: 0;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  color: var(--tinta);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--azul);
+  outline-offset: -1px;
+  border-color: var(--azul);
+}
+
+.campo input::placeholder {
+  font-weight: 400;
+  color: #9ca3af;
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--toque);
+  font-weight: 500;
+}
+
+.casilla input {
+  width: 1.35rem;
+  height: 1.35rem;
+  min-height: 0;
+  accent-color: var(--azul);
+}
+
+/* Estructura: cabecera fija arriba, pestañas fijas abajo al alcance del pulgar. */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  background: var(--azul);
+  color: white;
+}
+
+.cabecera .volver {
+  background: transparent;
+  border-color: rgb(255 255 255 / 0.5);
+  color: white;
+  flex-shrink: 0;
+}
+
+main {
+  padding: 0.75rem;
+  padding-bottom: calc(var(--abajo) + 1rem);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.pestanas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: white;
+  border-top: 1px solid var(--borde);
+}
+
+.pestanas button {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 60px;
+  padding: 0;
+  border: 0;
+  border-top: 3px solid transparent;
+  border-radius: 0;
+  font-size: 0.72rem;
+  color: var(--gris);
+}
+
+.pestanas svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pestanas button[aria-pressed='true'] {
+  background: white;
+  border-top-color: var(--azul);
+  color: var(--azul);
+  font-weight: 700;
+}
+
+.pestana > button,
+.pestana > .boton {
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
