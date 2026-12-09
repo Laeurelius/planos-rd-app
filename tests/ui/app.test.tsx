@@ -160,6 +160,15 @@ describe('App', () => {
     });
   });
 
+  it('abre el diario de trabajo desde el inicio y vuelve', async () => {
+    await montar();
+    await screen.findByText(/Todavía no hay ningún PON/);
+    pulsar('Diario de trabajo');
+    expect(await screen.findByText('Todavía no hay nada en el diario.')).toBeTruthy();
+    pulsar('← PONs');
+    expect(await screen.findByRole('button', { name: 'Nuevo PON' })).toBeTruthy();
+  });
+
   it('borra un PON solo si se confirma', async () => {
     vi.stubGlobal('confirm', vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true));
     const { almacen } = await montar((a) => a.guardar(proyecto({ ficha: { ...proyecto().ficha, pon: 'A1' } })));

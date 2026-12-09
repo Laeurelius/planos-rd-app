@@ -1,5 +1,7 @@
 import type { CapasMunicipio } from '../capas/tipos.js';
 import type { Din } from '../din/tipos.js';
+import type { Tramo } from '../dominio/tipos.js';
+import { ordenDiario, type EntradaDiario } from './diario.js';
 import type { Proyecto } from './proyecto.js';
 
 /** Los PON y sus planos se guardan en el propio dispositivo (funciona sin cobertura). */
@@ -12,6 +14,10 @@ export interface Almacen {
   /** Capas de replanteo de un municipio (generadas en el PC desde QField). */
   readonly guardarCapas: (c: CapasMunicipio) => Promise<void>;
   readonly listarCapas: () => Promise<CapasMunicipio[]>;
+  /** Diario de trabajo de la brigada (de toda la app, no de un PON). */
+  readonly listarDiario: () => Promise<EntradaDiario[]>;
+  readonly guardarEntrada: (e: EntradaDiario) => Promise<void>;
+  readonly borrarEntrada: (id: string) => Promise<void>;
 }
 
 const PROYECTOS = 'proyectos';
@@ -19,10 +25,23 @@ const PROYECTOS = 'proyectos';
 /** Los DIN de antes de elegir plantilla: la de 4 verticales si no caben en la de 2. */
 const completarDin = (d: Din): Din => ({ ...d, modelo: (d as Partial<Din>).modelo ?? (d.verticales.length > 2 ? 4 : 2) });
 
+/** Los tramos de antes no tenían bobina ni tirada. */
+const completarTramo = (t: Tramo): Tramo => ({ ...t, bobina: (t as Partial<Tramo>).bobina ?? '', tirada: (t as Partial<Tramo>).tirada ?? null });
+
 /** Los PON guardados con versiones anteriores de la app no tienen los campos nuevos. */
-const completar = (p: Proyecto): Proyecto => ({ ...p, medidas: (p as Partial<Proyecto>).medidas ?? [], dins: p.dins.map(completarDin) });
+const completar = (p: Proyecto): Proyecto => {
+  const viejo = p as Partial<Proyecto>;
+  return {
+    ...p,
+    medidas: viejo.medidas ?? [],
+    mallas: viejo.mallas ?? {},
+    tramos: p.tramos.map(completarTramo),
+    dins: p.dins.map(completarDin),
+  };
+};
 const PLANOS = 'planos';
 const CAPAS = 'capas';
+const DIARIO = 'diario';
 
 const esperar = <T>(peticion: IDBRequest<T>): Promise<T> =>
   new Promise((resolver, rechazar) => {
@@ -70,6 +89,11 @@ const tablasPon = (base: IDBDatabase): void => {
   base.createObjectStore(PLANOS);
 };
 
+/** El diario también va en su propia base: así no hay que ampliar ninguna de las que ya existen. */
+const tablasDiario = (base: IDBDatabase): void => {
+  base.createObjectStore(DIARIO, { keyPath: 'id' });
+};
+
 /** Las capas van en su propia base, para no tener que ampliar la de los PON. */
 const tablasCapas = (base: IDBDatabase): void => {
   base.createObjectStore(CAPAS, { keyPath: 'municipio' });
@@ -84,8 +108,11 @@ export const abrirAlmacen = async (
   const base = await abrirBase(fabrica, nombre, avisos, tablasPon);
   avisos.paso('abrir la base de las capas');
   const baseCapas = await abrirBase(fabrica, `${nombre}-capas`, avisos, tablasCapas);
+  avisos.paso('abrir el diario');
+  const baseDiario = await abrirBase(fabrica, `${nombre}-diario`, avisos, tablasDiario);
+  const bases: Readonly<Record<string, IDBDatabase>> = { [CAPAS]: baseCapas, [DIARIO]: baseDiario };
   const almacen = (tabla: string, modo: IDBTransactionMode = 'readonly'): IDBObjectStore =>
-    (tabla === CAPAS ? baseCapas : base).transaction(tabla, modo).objectStore(tabla);
+    (bases[tabla] ?? base).transaction(tabla, modo).objectStore(tabla);
 
   const leerPlano = async (id: string): Promise<Uint8Array | null> => {
     const datos = (await esperar(almacen(PLANOS).get(id))) as ArrayBuffer | undefined;
@@ -117,5 +144,12 @@ export const abrirAlmacen = async (
       await esperar(almacen(CAPAS, 'readwrite').put(c));
     },
     listarCapas: async (): Promise<CapasMunicipio[]> => (await esperar(almacen(CAPAS).getAll())) as CapasMunicipio[],
+    listarDiario: async (): Promise<EntradaDiario[]> => ordenDiario((await esperar(almacen(DIARIO).getAll())) as EntradaDiario[]),
+    guardarEntrada: async (e): Promise<void> => {
+      await esperar(almacen(DIARIO, 'readwrite').put(e));
+    },
+    borrarEntrada: async (id): Promise<void> => {
+      await esperar(almacen(DIARIO, 'readwrite').delete(id));
+    },
   };
 };

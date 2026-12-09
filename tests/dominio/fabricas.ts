@@ -10,6 +10,8 @@ export const tramo = (cambios: Partial<Tramo> = {}): Tramo => ({
   pos: 0,
   malla: null,
   embridado: false,
+  bobina: '',
+  tirada: null,
   ...cambios,
 });
 

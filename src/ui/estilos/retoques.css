@@ -61,3 +61,67 @@
   padding: 0.3rem;
   font-weight: 600;
 }
+
+/* Medidas: cambio de bobina junto al chat, bobina de cada tirada y a qué tirada va cada malla. */
+.cambio-bobina {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.bobina-tirada {
+  margin: 0.2rem 0;
+  font-weight: 600;
+  color: var(--azul);
+}
+
+.tirada .aviso {
+  margin: 0.4rem 0;
+}
+
+.mallas {
+  margin: 1rem 0;
+}
+
+.mallas h3 {
+  margin: 0 0 0.4rem;
+}
+
+/* Diario de trabajo: botón en el inicio y un día por tarjeta, como hojas de libreta. */
+.diario-boton {
+  width: 100%;
+  margin-top: 0.6rem;
+}
+
+.diario-dia {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.diario-dia h2,
+.dia h3 {
+  margin: 0;
+}
+
+.dia h3 {
+  flex: 1;
+  font-size: 1rem;
+}
+
+.metros-dia {
+  margin: 0.3rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--azul);
+}
+
+.texto-dia {
+  margin: 0.3rem 0 0;
+  white-space: pre-wrap;
+}
+
+.diario input[type='date'] {
+  width: 100%;
+}

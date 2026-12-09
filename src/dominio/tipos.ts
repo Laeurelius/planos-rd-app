@@ -20,6 +20,10 @@ export interface Tramo {
   readonly malla: Malla | null;
   /** Fachada con bridas metálicas porque no dejan taladrar. */
   readonly embridado: boolean;
+  /** Matrícula de la bobina de la que sale el cable (la malla no la lleva). */
+  readonly bobina: string;
+  /** Tirada del chat de medidas de la que salió ("ORIGEN>DESTINO"); null si se escribió a mano. */
+  readonly tirada: string | null;
 }
 
 export interface Cto {

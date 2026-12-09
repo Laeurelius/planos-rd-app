@@ -27,7 +27,9 @@ describe('proyectoNuevo', () => {
 describe('fábricas', () => {
   it('un tramo nuevo sale del destino del anterior', () => {
     expect(tramoNuevo([{ ...tramoNuevo([]), destino: '115032' }])).toMatchObject({ origen: '115032', destino: '' });
-    expect(tramoNuevo([])).toMatchObject({ origen: '', can: 0, malla: null, embridado: false });
+    expect(tramoNuevo([])).toMatchObject({ origen: '', can: 0, malla: null, embridado: false, bobina: '', tirada: null });
+    // La bobina sigue siendo la del tramo anterior hasta que se cambie.
+    expect(tramoNuevo([{ ...tramoNuevo([]), bobina: 'B-31661' }]).bobina).toBe('B-31661');
   });
 
   it('un DIN nuevo toma los datos del PON', () => {
@@ -121,5 +123,8 @@ describe('aplicar sobre listas con varios elementos', () => {
     const tramo = { ...tramoNuevo([]), id: 't1', origen: 'A', destino: 'B', can: 100 };
     p = aplicar(p, { tipo: 'anadirTramos', tramos: [tramo] });
     expect(p.tramos).toEqual([tramo]);
+    p = aplicar(p, { tipo: 'vincularMalla', malla: '1155-975', tirada: 'A>B' });
+    p = aplicar(p, { tipo: 'vincularMalla', malla: '90-80', tirada: 'B>C' });
+    expect(p.mallas).toEqual({ '1155-975': 'A>B', '90-80': 'B>C' });
   });
 });

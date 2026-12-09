@@ -5,6 +5,7 @@ import { proyectoNuevo, type Proyecto } from '../../src/app/proyecto.js';
 import type { CapasMunicipio } from '../../src/capas/tipos.js';
 import type { Din } from '../../src/din/tipos.js';
 import { din114680 } from '../din/fabricas.js';
+import { tramo } from '../dominio/fabricas.js';
 
 const abrir = (): ReturnType<typeof abrirAlmacen> => abrirAlmacen(new IDBFactory());
 
@@ -63,9 +64,13 @@ describe('almacén del dispositivo', () => {
 
   it('los PON guardados antes del chat de medidas salen con el chat vacío', async () => {
     const almacen = await abrir();
-    const { medidas: _sin, ...viejo } = proyectoNuevo('v', new Date(1000));
-    await almacen.guardar(viejo as Proyecto);
-    expect((await almacen.listar())[0]?.medidas).toEqual([]);
+    const { medidas: _sin, mallas: _tampoco, ...viejo } = proyectoNuevo('v', new Date(1000));
+    const { bobina: _b, tirada: _t, ...tramoViejo } = tramo({ id: 't' });
+    await almacen.guardar({ ...viejo, tramos: [tramoViejo] } as unknown as Proyecto);
+    const [leido] = await almacen.listar();
+    expect(leido?.medidas).toEqual([]);
+    expect(leido?.mallas).toEqual({});
+    expect(leido?.tramos).toEqual([tramo({ id: 't' })]);
   });
 
   it('los DIN guardados antes de elegir plantilla usan la de 2 verticales, o la de 4 si tienen más Risers', async () => {
@@ -74,6 +79,19 @@ describe('almacén del dispositivo', () => {
     const cuatro = { ...viejo, id: 'e', verticales: [...viejo.verticales, ...viejo.verticales] };
     await almacen.guardar({ ...proyectoNuevo('v', new Date(1000)), dins: [viejo, cuatro] as unknown as Din[] });
     expect((await almacen.listar())[0]?.dins.map((d) => d.modelo)).toEqual([2, 4]);
+  });
+
+  it('guarda el diario de trabajo, lo cambia, lo lista por fecha y lo borra', async () => {
+    const almacen = await abrir();
+    await almacen.guardarEntrada({ id: 'e1', fecha: '2026-12-08', texto: 'Tendido calle Colón', metros: 250 });
+    await almacen.guardarEntrada({ id: 'e2', fecha: '2026-12-09', texto: 'DIN', metros: 0 });
+    await almacen.guardarEntrada({ id: 'e1', fecha: '2026-12-08', texto: 'Tendido calle Colón y Greco', metros: 320 });
+    expect(await almacen.listarDiario()).toEqual([
+      { id: 'e2', fecha: '2026-12-09', texto: 'DIN', metros: 0 },
+      { id: 'e1', fecha: '2026-12-08', texto: 'Tendido calle Colón y Greco', metros: 320 },
+    ]);
+    await almacen.borrarEntrada('e2');
+    expect((await almacen.listarDiario()).map((e) => e.id)).toEqual(['e1']);
   });
 
   it('guarda las capas de cada municipio (las nuevas sustituyen a las viejas)', async () => {
@@ -149,7 +167,7 @@ describe('almacén del dispositivo', () => {
   it('cuenta cada paso de la apertura', async () => {
     const paso = vi.fn();
     await abrirAlmacen(new IDBFactory(), 'planos-digi', { bloqueada: vi.fn(), nuevaVersion: vi.fn(), paso });
-    expect(paso.mock.calls).toEqual([['abrir la base de los PON'], ['abrir la base de las capas']]);
+    expect(paso.mock.calls).toEqual([['abrir la base de los PON'], ['abrir la base de las capas'], ['abrir el diario']]);
   });
 
   it('cuando una versión nueva de la app necesita la base, la suelta y avisa (no la bloquea)', async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tramo } from '../../src/dominio/tipos.js';
-import { aTramo, enTramos } from '../../src/medidas/aTramos.js';
+import { aTramo, alDia, cambiosDeTirada, tramoDe } from '../../src/medidas/aTramos.js';
 import { piezas } from '../../src/medidas/lineas.js';
 import { agrupar, type Tirada } from '../../src/medidas/tiradas.js';
 
@@ -23,7 +23,10 @@ describe('aTramo', () => {
       pos: 0,
       malla: { metros: 216, codigo: 'B' },
       embridado: false,
+      bobina: '',
+      tirada: 'NUEVA 1>01E4991',
     });
+    expect(aTramo(tirada('(bobina 31661) 500 punta en a\n400 punta en b'), 'x').bobina).toBe('31661');
   });
 
   it('el canalizado no pone malla: la malla sale solo de sus propias lecturas', () => {
@@ -32,15 +35,36 @@ describe('aTramo', () => {
   });
 });
 
-describe('enTramos', () => {
+describe('tramoDe', () => {
   const t = tirada('500 punta en a\n400 punta en b');
   const tramo = (cambios: Partial<Tramo>): Tramo => ({ ...aTramo(t, 'z'), ...cambios });
 
-  it('reconoce la tirada ya pasada aunque se haya repartido distinto', () => {
-    expect(enTramos(t, [tramo({ can: 50, fach: 40, pos: 10 })])).toBe(true);
+  it('encuentra el tramo de la tirada aunque se hayan cambiado sus metros o sus puntas', () => {
+    const cambiado = tramo({ can: 70, destino: 'B2' });
+    expect(tramoDe(t, [tramo({ id: 'otro', tirada: 'X>Y' }), cambiado])).toBe(cambiado);
   });
 
-  it('no la reconoce si cambian las puntas o los metros', () => {
-    expect(enTramos(t, [tramo({ destino: 'C' }), tramo({ origen: 'C' }), tramo({ can: 99 })])).toBe(false);
+  it('los tramos de antes, sin tirada, se reconocen por las puntas y los metros', () => {
+    const viejo = tramo({ tirada: null, can: 50, fach: 40, pos: 10 });
+    expect(tramoDe(t, [viejo])).toBe(viejo);
+    expect(tramoDe(t, [tramo({ tirada: null, destino: 'C' }), tramo({ tirada: null, origen: 'C' }), tramo({ tirada: null, can: 99 })])).toBeUndefined();
+  });
+});
+
+describe('alDia', () => {
+  const t = tirada('(bobina 7) 500 punta en a\n460 tsf\n400 punta en b\n480-450 malla');
+  const tramo = aTramo(t, 'z');
+
+  it('dice si el tramo tiene los metros, la malla y la bobina de la tirada', () => {
+    expect(alDia(t, tramo)).toBe(true);
+    expect(alDia(t, { ...tramo, malla: { metros: 30, codigo: 'X' } })).toBe(true);
+    expect(alDia(t, { ...tramo, can: 61 })).toBe(false);
+    expect(alDia(t, { ...tramo, malla: null })).toBe(false);
+    expect(alDia(t, { ...tramo, bobina: '8' })).toBe(false);
+  });
+
+  it('para ponerlo al día cambia los metros, la malla (con su código) y la bobina, y no crea otro', () => {
+    const viejo = { ...tramo, can: 1, fach: 2, int: 3, malla: { metros: 9, codigo: 'X' as const }, bobina: '', tirada: null, pos: 5 };
+    expect(cambiosDeTirada(t, viejo)).toEqual({ can: 60, fach: 40, int: 0, malla: { metros: 30, codigo: 'X' }, bobina: '7', tirada: 'A>B' });
   });
 });

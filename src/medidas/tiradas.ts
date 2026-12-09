@@ -3,6 +3,8 @@ import type { Lectura, LecturaMalla, Pieza } from './lineas.js';
 
 /** Un tendido de cable de punta a punta, con sus metros repartidos según los puntos de paso. */
 export interface Tirada {
+  /** "ORIGEN>DESTINO" (con "#2", "#3"... si las puntas se repiten): une la tirada con su tramo. */
+  readonly clave: string;
   readonly origen: string;
   readonly destino: string;
   readonly lecturas: readonly Lectura[];
@@ -21,8 +23,19 @@ export interface Bobina {
   readonly metros: number;
 }
 
+/** Malla del chat ("1155-975") vinculada a mano a una tirada por su clave. */
+export type Vinculos = Readonly<Record<string, string>>;
+
+/** Cada lectura de malla y la tirada con la que ha ido (null si con ninguna). */
+export interface MallaTirada {
+  readonly clave: string;
+  readonly metros: number;
+  readonly tirada: string | null;
+}
+
 export interface Agrupado {
   readonly tiradas: readonly Tirada[];
+  readonly mallas: readonly MallaTirada[];
   readonly bobinas: readonly Bobina[];
   readonly avisos: readonly string[];
 }
@@ -66,6 +79,7 @@ const avisar = (e: Estado, aviso: string): Estado => ({ ...e, avisos: [...e.avis
 
 const cerrar = (e: Estado, { origen, lecturas }: Abierta, fin: Lectura, destino: string): Estado => {
   const tirada: Tirada = {
+    clave: '',
     origen,
     destino,
     lecturas,
@@ -104,14 +118,43 @@ const conMalla = (e: Estado, m: LecturaMalla): Estado => {
 
 const paso = (e: Estado, p: Pieza): Estado => {
   if (p.tipo === 'lectura') return leer(e, p);
+  if (p.tipo === 'bobina') return { ...e, bobina: p.bobina };
   return p.tipo === 'malla' ? conMalla(e, p) : e;
 };
 
-const pendientes = (e: Estado): readonly string[] => [
+const avisosDe = (e: Estado, mallas: readonly MallaTirada[]): string[] => [
   ...e.avisos,
-  ...e.sueltas.map((m) => `La malla ${String(m.desde)}-${String(m.hasta)} no tiene tirada de cable`),
+  ...mallas.filter((m) => m.tirada === null).map((m) => `La malla ${m.clave} no tiene tirada de cable`),
   ...(e.abierta === null ? [] : [`Falta la punta final de la tirada que empieza en ${e.abierta.origen}`]),
 ];
+
+/** "A>B", y "A>B#2" la segunda vez que se tira entre las mismas puntas. */
+const conClaves = (tiradas: readonly Tirada[]): Tirada[] =>
+  tiradas.map((t, i) => {
+    const base = `${t.origen}>${t.destino}`;
+    const vez = tiradas.slice(0, i).filter((x) => x.origen === t.origen && x.destino === t.destino).length + 1;
+    return { ...t, clave: vez === 1 ? base : `${base}#${String(vez)}` };
+  });
+
+const claveMalla = (m: LecturaMalla): string => `${String(m.desde)}-${String(m.hasta)}`;
+
+interface Suelta {
+  readonly malla: LecturaMalla;
+  readonly tirada: string | null;
+}
+
+/** Cada malla va con la tirada que dice el vínculo (si existe) o con la que le tocó por orden. */
+const repartirMallas = (tiradas: readonly Tirada[], sueltas: readonly LecturaMalla[], vinculos: Vinculos): Suelta[] => {
+  const claves = new Set(tiradas.map((t) => t.clave));
+  const destino = (m: LecturaMalla, propia: string | null): string | null => {
+    const vinculo = vinculos[claveMalla(m)];
+    return vinculo !== undefined && claves.has(vinculo) ? vinculo : propia;
+  };
+  return [
+    ...tiradas.flatMap((t) => t.mallas.map((m) => ({ malla: m, tirada: destino(m, t.clave) }))),
+    ...sueltas.map((m) => ({ malla: m, tirada: destino(m, null) })),
+  ];
+};
 
 const metros = (t: Tirada): number => t.can + t.fach + t.int;
 
@@ -123,7 +166,11 @@ const porBobina = (tiradas: readonly Tirada[]): Bobina[] =>
   }, []);
 
 /** Junta las lecturas en tiradas de punta a punta, en el orden en que se escribieron. */
-export const agrupar = (lista: readonly Pieza[]): Agrupado => {
+export const agrupar = (lista: readonly Pieza[], vinculos: Vinculos = {}): Agrupado => {
   const e = lista.reduce(paso, INICIAL);
-  return { tiradas: e.tiradas, bobinas: porBobina(e.tiradas), avisos: pendientes(e) };
+  const conClave = conClaves(e.tiradas);
+  const repartidas = repartirMallas(conClave, e.sueltas, vinculos);
+  const tiradas = conClave.map((t) => ({ ...t, mallas: repartidas.filter((r) => r.tirada === t.clave).map((r) => r.malla) }));
+  const mallas = repartidas.map(({ malla, tirada }) => ({ clave: claveMalla(malla), metros: Math.abs(malla.desde - malla.hasta), tirada }));
+  return { tiradas, mallas, bobinas: porBobina(tiradas), avisos: avisosDe(e, mallas) };
 };

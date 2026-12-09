@@ -28,7 +28,7 @@ describe('Tramos', () => {
     expect(llamadas(enviar)).toEqual([{ tipo: 'nuevoTramo' }]);
   });
 
-  it('cambia extremos, metros y embridado', () => {
+  it('cambia extremos, metros, bobina y embridado', () => {
     const enviar = enviarFalso();
     render(<Tramos proyecto={proyecto({ tramos: [tramo({ id: 'a' })] })} enviar={enviar} />);
     fireEvent.input(screen.getByLabelText('Desde'), { target: { value: '01E2289' } });
@@ -36,6 +36,7 @@ describe('Tramos', () => {
     for (const campo of ['CAN', 'FACH', 'INT', 'POS']) {
       fireEvent.input(screen.getByLabelText(campo), { target: { value: '5' } });
     }
+    fireEvent.input(screen.getByLabelText('Bobina del cable (matrícula)'), { target: { value: 'xk2207' } });
     fireEvent.click(screen.getByLabelText('Embridado (sin taladrar)'));
     expect(llamadas(enviar)).toEqual([
       { tipo: 'tramo', id: 'a', cambios: { origen: '01E2289' } },
@@ -44,6 +45,7 @@ describe('Tramos', () => {
       { tipo: 'tramo', id: 'a', cambios: { fach: 5 } },
       { tipo: 'tramo', id: 'a', cambios: { int: 5 } },
       { tipo: 'tramo', id: 'a', cambios: { pos: 5 } },
+      { tipo: 'tramo', id: 'a', cambios: { bobina: 'XK2207' } },
       { tipo: 'tramo', id: 'a', cambios: { embridado: true } },
     ]);
   });

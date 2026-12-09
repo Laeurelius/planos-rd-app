@@ -31,6 +31,12 @@ describe('piezas', () => {
     ]);
   });
 
+  it('la matrícula de la bobina puede llevar letras, y sola en una línea cambia la bobina en uso', () => {
+    expect(piezas('(bobina ab-31661) 500 punta en a')).toEqual([lectura(500, 'A', '', 'AB-31661')]);
+    expect(piezas('Bobina XK2207')).toEqual([{ tipo: 'bobina', bobina: 'XK2207' }]);
+    expect(piezas('bobina nº 4410')).toEqual([{ tipo: 'bobina', bobina: '4410' }]);
+  });
+
   it('separa varias lecturas en la misma línea', () => {
     expect(piezas('24648m punta en 01E4990- 24392 punta en 01E4991')).toEqual([
       lectura(24648, '01E4990'),

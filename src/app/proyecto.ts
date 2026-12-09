@@ -1,6 +1,7 @@
 import { semanaIso } from '../dominio/calculos.js';
 import type { Cto, Ficha, Marca, Tramo } from '../dominio/tipos.js';
 import type { Din, Planta, Vertical } from '../din/tipos.js';
+import type { Vinculos } from '../medidas/tiradas.js';
 import { nuevoId } from './id.js';
 
 /** El plano vacío del encargado se guarda aparte (es un PDF); aquí solo su referencia. */
@@ -27,6 +28,8 @@ export interface Proyecto {
   readonly dins: readonly Din[];
   readonly plano: ReferenciaPlano | null;
   readonly medidas: readonly Mensaje[];
+  /** Mallas del chat vinculadas a mano a otra tirada ("1155-975" → "A>B"). */
+  readonly mallas: Vinculos;
 }
 
 /** Lo que se copia del último PON al crear uno nuevo. */
@@ -52,6 +55,7 @@ export const proyectoNuevo = (id: string, hoy: Date, recuerdos: Recuerdos = {}):
   dins: [],
   plano: null,
   medidas: [],
+  mallas: {},
 });
 
 /** Un tramo nuevo empieza donde acabó el anterior. */
@@ -65,6 +69,8 @@ export const tramoNuevo = (anteriores: readonly Tramo[]): Tramo => ({
   pos: 0,
   malla: null,
   embridado: false,
+  bobina: anteriores.at(-1)?.bobina ?? '',
+  tirada: null,
 });
 
 const plantaVacia = (): Planta => ({ viviendas: '', locales: 0 });

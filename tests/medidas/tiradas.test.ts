@@ -36,6 +36,11 @@ describe('agrupar', () => {
     expect(bobinas).toEqual([{ bobina: '31661', metros: 321 }]);
   });
 
+  it('una línea "Bobina X" cambia la bobina de las tiradas siguientes', () => {
+    const { tiradas } = de('500 punta en a\n400 punta en b\nBobina XK2207\n400 punta en b\n300 punta en c');
+    expect(tiradas.map((t) => t.bobina)).toEqual([null, 'XK2207']);
+  });
+
   it('suma por bobina, con las tiradas sin número aparte', () => {
     const { bobinas } = de('500 punta en a\n400 punta en b\n900 (bobina 7) punta en c\n850 punta en d\n850 punta en d\n800 punta en e');
     expect(bobinas).toEqual([
@@ -57,6 +62,30 @@ describe('agrupar', () => {
       'Salto de metraje: la anterior acabó en 400 y esta empieza en 380',
       'Falta la punta final de la tirada que empieza en C',
     ]);
+  });
+
+  it('cada tirada tiene su clave por las puntas; si se repiten, lleva el número de vez', () => {
+    const { tiradas } = de('500 punta en a\n400 punta en b\n400 punta en b\n300 punta en c\n300 punta en a\n200 punta en b');
+    expect(tiradas.map((t) => t.clave)).toEqual(['A>B', 'B>C', 'A>B#2']);
+  });
+
+  it('cada malla dice a qué tirada ha ido', () => {
+    const { mallas } = de('500 punta en a\n400 punta en b\n1256-1156 malla\n90-80 malla');
+    expect(mallas).toEqual([
+      { clave: '1256-1156', metros: 100, tirada: 'A>B' },
+      { clave: '90-80', metros: 10, tirada: 'A>B' },
+    ]);
+  });
+
+  it('la malla se puede vincular a mano a otra tirada (y una suelta deja de avisar)', () => {
+    const texto = '500 punta en a\n400 punta en b\n400 punta en b\n300 punta en c\n1256-1156 malla\n90-80 malla';
+    const { tiradas, mallas } = agrupar(piezas(texto), { '1256-1156': 'A>B', '90-80': 'B>C' });
+    expect(tiradas.map((t) => t.mallas.map((m) => m.desde))).toEqual([[1256], [90]]);
+    expect(mallas.map((m) => m.tirada)).toEqual(['A>B', 'B>C']);
+    const aNinguna = agrupar(piezas('1155-975 malla\n500 punta en a'), { '1155-975': 'X>Y' });
+    expect(aNinguna.avisos).toContain('La malla 1155-975 no tiene tirada de cable');
+    const suelta = agrupar(piezas('1155-975 malla\n500 punta en a'), {});
+    expect(suelta.mallas).toEqual([{ clave: '1155-975', metros: 180, tirada: null }]);
   });
 
   it('una malla sin ninguna tirada se avisa', () => {

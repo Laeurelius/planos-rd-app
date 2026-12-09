@@ -52,10 +52,29 @@ const Entrada = ({ enviar }: Pick<PropsPestana, 'enviar'>): JSX.Element => {
   );
 };
 
+/** Cambio de bobina: queda en el chat como "Bobina XK2207" y vale para las tiradas siguientes. */
+const CambioBobina = ({ enviar }: Pick<PropsPestana, 'enviar'>): JSX.Element => {
+  const [matricula, setMatricula] = useState('');
+  const cambiar = (): void => {
+    const limpia = matricula.trim().toUpperCase();
+    if (limpia === '') return;
+    enviar({ tipo: 'mensaje', mensaje: { id: nuevoId(), texto: `Bobina ${limpia}`, hora: Date.now() } });
+    setMatricula('');
+  };
+  return (
+    <div class="cambio-bobina">
+      <Texto etiqueta="Matrícula de la bobina del cable" valor={matricula} alCambiar={setMatricula} />
+      <button type="button" onClick={cambiar}>
+        Cambiar de bobina
+      </button>
+    </div>
+  );
+};
+
 /** Chat de medidas: se escriben como en el grupo de WhatsApp y la app las junta en tiradas. */
 export const Medidas = ({ proyecto, enviar }: PropsPestana): JSX.Element => {
   const { medidas } = proyecto;
-  const agrupado = agrupar(medidas.flatMap((m) => piezas(m.texto)));
+  const agrupado = agrupar(medidas.flatMap((m) => piezas(m.texto)), proyecto.mallas);
   return (
     <>
       <section class="chat" role="log" aria-label="Mensajes de medidas">
@@ -65,6 +84,7 @@ export const Medidas = ({ proyecto, enviar }: PropsPestana): JSX.Element => {
         ))}
       </section>
       <Entrada enviar={enviar} />
+      <CambioBobina enviar={enviar} />
       {medidas.length > 0 && <Tiradas agrupado={agrupado} tramos={proyecto.tramos} enviar={enviar} />}
     </>
   );

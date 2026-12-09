@@ -65,7 +65,7 @@ describe('Medidas', () => {
 
   it('agrupa las tiradas con su reparto, la malla y la bobina', () => {
     render(<Medidas proyecto={proyecto({ medidas: MENSAJES })} enviar={enviarFalso()} />);
-    expect(screen.getByText('NUEVA 1 → 01E4991')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'NUEVA 1 → 01E4991' })).toBeTruthy();
     expect(screen.getByText('110 m · CAN 50 · INT 60 · Malla 180')).toBeTruthy();
     expect(screen.getByText('282 m · CAN 220 · INT 62')).toBeTruthy();
     expect(screen.getByText('Sin número de bobina: 110 m')).toBeTruthy();
@@ -74,11 +74,11 @@ describe('Medidas', () => {
 
   it('pasa una tirada o todas las que faltan a la tabla de tramos', () => {
     const enviar = enviarFalso();
-    const [primera] = agrupar(piezas(enesimo(MENSAJES, 1).texto)).tiradas;
+    const [primera] = agrupar(MENSAJES.flatMap((m) => piezas(m.texto))).tiradas;
     const hecho = aTramo(primera ?? ({} as never), 't1');
     const sinPasar = proyecto({ medidas: [...MENSAJES, mensaje('m4', '24000 punta en a\n23900 punta en b')] });
     render(<Medidas proyecto={{ ...sinPasar, tramos: [hecho] }} enviar={enviar} />);
-    expect(screen.getByText('✓ En tramos')).toBeTruthy();
+    expect(screen.getByText('✓ En tramos (T1)')).toBeTruthy();
     fireEvent.click(enesimo(screen.getAllByRole('button', { name: 'Pasar a tramos' }), 0));
     fireEvent.click(screen.getByRole('button', { name: 'Pasar las 2 que faltan a tramos' }));
     expect(llamadas(enviar)).toEqual([
@@ -88,6 +88,43 @@ describe('Medidas', () => {
         tramos: [expect.objectContaining({ origen: 'NUEVA 2' }), expect.objectContaining({ origen: 'A', can: 100 })],
       },
     ]);
+  });
+
+  it('si el tramo ya pasado no tiene lo del chat, lo actualiza en vez de crear otro', () => {
+    const enviar = enviarFalso();
+    const [primera] = agrupar(piezas(enesimo(MENSAJES, 1).texto)).tiradas;
+    const editado = { ...aTramo(primera ?? ({} as never), 't1'), can: 999, destino: 'OTRA' };
+    render(<Medidas proyecto={{ ...proyecto({ medidas: MENSAJES.slice(0, 2) }), tramos: [editado] }} enviar={enviar} />);
+    expect(screen.queryByRole('button', { name: 'Pasar a tramos' })).toBeNull();
+    expect(screen.getByText('El T1 tiene otros metros, malla o bobina que el chat')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar T1 con el chat' }));
+    expect(llamadas(enviar)).toEqual([
+      { tipo: 'tramo', id: 't1', cambios: { can: 50, fach: 0, int: 60, malla: { metros: 180, codigo: 'B' }, bobina: '', tirada: 'NUEVA 1>01E4991' } },
+    ]);
+  });
+
+  it('cada malla se puede vincular a otro tramo', () => {
+    const enviar = enviarFalso();
+    render(<Medidas proyecto={proyecto({ medidas: MENSAJES, mallas: { '1155-975': 'NUEVA 2>01E4991' } })} enviar={enviar} />);
+    expect(screen.getByText('282 m · CAN 220 · INT 62 · Malla 180')).toBeTruthy();
+    const selector = screen.getByLabelText<HTMLSelectElement>('Malla 1155-975 (180 m) va con');
+    expect(selector.value).toBe('NUEVA 2>01E4991');
+    fireEvent.change(selector, { target: { value: 'NUEVA 1>01E4991' } });
+    expect(llamadas(enviar)).toEqual([{ tipo: 'vincularMalla', malla: '1155-975', tirada: 'NUEVA 1>01E4991' }]);
+  });
+
+  it('cambia de bobina con su matrícula, que queda en el chat', () => {
+    const enviar = enviarFalso();
+    render(<Medidas proyecto={proyecto({ medidas: MENSAJES })} enviar={enviar} />);
+    expect(screen.getByText('Bobina 31661')).toBeTruthy();
+    const matricula = screen.getByLabelText('Matrícula de la bobina del cable');
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar de bobina' }));
+    fireEvent.input(matricula, { target: { value: ' xk2207 ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar de bobina' }));
+    expect(llamadas(enviar)).toEqual([
+      { tipo: 'mensaje', mensaje: { id: expect.any(String) as unknown, texto: 'Bobina XK2207', hora: expect.any(Number) as unknown } },
+    ]);
+    expect((matricula as HTMLInputElement).value).toBe('');
   });
 
   it('sin tiradas pendientes no ofrece pasarlas todas, y enseña los avisos', () => {

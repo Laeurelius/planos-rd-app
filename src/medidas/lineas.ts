@@ -16,19 +16,26 @@ export interface LecturaMalla {
   readonly nota: string;
 }
 
+/** "Bobina XK2207" sola en una línea: desde ahí el cable sale de esa bobina. */
+export interface CambioBobina {
+  readonly tipo: 'bobina';
+  readonly bobina: string;
+}
+
 /** Lo que no es cable ni malla (Riser, comentarios): se guarda pero no cuenta en los tramos. */
 export interface Otra {
   readonly tipo: 'otra';
   readonly texto: string;
 }
 
-export type Pieza = Lectura | LecturaMalla | Otra;
+export type Pieza = Lectura | LecturaMalla | CambioBobina | Otra;
 
 const CABECERA = /^\s*\[[^\]]*\][^:]*:\s*/;
 const MALLA = /^(\d+)\s*m?\s*[-/]\s*(\d+)\s*m?\s*ma(?:l{1,2}|y)a\s*(.*)$/;
 const SEPARADOR = /\s*[-/]\s*(?=\d{3,})/;
 const LECTURA = /^(\d{3,6})(?:\s*m(?![a-z]))?(.*)$/;
-const BOBINA = /\(?\s*bobina\s*(\d+)\s*\)?/;
+/** La matrícula: números y letras ("31661", "AB-31661"), con o sin "nº" delante. */
+const BOBINA = /\(?\s*bobina\s*(?:n[º°o]\.?\s*)?([0-9a-z][0-9a-z-]*)\s*\)?/;
 const PUNTA = /\ben\s+(.+)$/;
 /** Puntas de Riser (planta, rity, módulo) con sus erratas habituales: van al DIN, no a los tramos. */
 const RISER = /pl[a-z]*ta|r[iy]t[iy]|modul/;
@@ -56,9 +63,13 @@ const malla = (linea: string): LecturaMalla | null => {
 };
 
 /** El número de bobina puede ir en cualquier sitio de la línea: se apunta en su primera lectura. */
+const matricula = (linea: string): string | null => BOBINA.exec(linea)?.[1]?.toUpperCase() ?? null;
+
 const lecturas = (linea: string): Pieza[] => {
-  const bobina = BOBINA.exec(linea)?.[1] ?? null;
-  const trozos = linea.replace(BOBINA, ' ').trim().split(SEPARADOR);
+  const bobina = matricula(linea);
+  const resto = linea.replace(BOBINA, ' ').trim();
+  if (bobina !== null && resto === '') return [{ tipo: 'bobina', bobina }];
+  const trozos = resto.split(SEPARADOR);
   return trozos.map((t, i) => leer(t.trim(), i === 0 ? bobina : null));
 };
 

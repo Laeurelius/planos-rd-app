@@ -21,6 +21,7 @@ export type Accion =
   | { readonly tipo: 'mensaje'; readonly mensaje: Mensaje }
   | { readonly tipo: 'quitarMensaje'; readonly id: string }
   | { readonly tipo: 'anadirTramos'; readonly tramos: readonly Tramo[] }
+  | { readonly tipo: 'vincularMalla'; readonly malla: string; readonly tirada: string }
   | { readonly tipo: 'renombrarCto'; readonly de: string; readonly a: string };
 
 interface ConId {
@@ -69,6 +70,7 @@ const MANEJADORES: { readonly [A in Accion['tipo']]: Manejador<A> } = {
   mensaje: (p, a) => ({ ...p, medidas: [...p.medidas, a.mensaje] }),
   quitarMensaje: (p, a) => ({ ...p, medidas: quitarPorId(p.medidas, a.id) }),
   anadirTramos: (p, a) => ({ ...p, tramos: [...p.tramos, ...a.tramos] }),
+  vincularMalla: (p, a) => ({ ...p, mallas: { ...p.mallas, [a.malla]: a.tirada } }),
   renombrarCto: (p, a) => renombrar(p, a.de, a.a),
 };
 

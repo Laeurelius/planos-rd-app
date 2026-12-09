@@ -6,8 +6,10 @@ import { proyectoNuevo, type Proyecto, type Recuerdos } from '../app/proyecto.js
 import { metrosTramo } from '../dominio/calculos.js';
 import type { CapasMunicipio } from '../capas/tipos.js';
 import { capasDeArchivo } from '../capas/cargar.js';
+import { fechaLocal } from '../app/diario.js';
 import type { Medidor } from '../pdf/primitivas.js';
 import { Capas } from './capas/Capas.js';
+import { Diario } from './diario/Diario.js';
 import { Editor, type Servicios } from './Editor.js';
 
 export interface Arranque {
@@ -34,11 +36,12 @@ interface PropsInicio {
   readonly borrar: (p: Proyecto) => void;
   readonly capas: readonly CapasMunicipio[];
   readonly cargarCapas: (archivo: File) => Promise<void>;
+  readonly abrirDiario: () => void;
 }
 
 const nombre = (p: Proyecto): string => (p.ficha.pon === '' ? 'PON sin nombre' : p.ficha.pon);
 
-export const Inicio = ({ proyectos, abrir, nuevo, borrar, capas, cargarCapas }: PropsInicio): JSX.Element => (
+export const Inicio = ({ proyectos, abrir, nuevo, borrar, capas, cargarCapas, abrirDiario }: PropsInicio): JSX.Element => (
   <div class="inicio">
     <header class="cabecera">
       <h1>Planos DIGI</h1>
@@ -47,15 +50,31 @@ export const Inicio = ({ proyectos, abrir, nuevo, borrar, capas, cargarCapas }: 
       <button type="button" class="principal" onClick={nuevo}>
         Nuevo PON
       </button>
+      <button type="button" class="diario-boton" onClick={abrirDiario}>
+        Diario de trabajo
+      </button>
       {proyectos.length === 0 && <p class="pista">Todavía no hay ningún PON. Crea el primero.</p>}
       <ul class="lista-pon">
         {proyectos.map((p) => (
           <li key={p.id}>
-            <button type="button" class="pon" onClick={() => { abrir(p); }}>
+            <button
+              type="button"
+              class="pon"
+              onClick={() => {
+                abrir(p);
+              }}
+            >
               <strong>{nombre(p)}</strong>
               <span>{detalle(p)}</span>
             </button>
-            <button type="button" class="peligro" aria-label={`Borrar ${nombre(p)}`} onClick={() => { borrar(p); }}>
+            <button
+              type="button"
+              class="peligro"
+              aria-label={`Borrar ${nombre(p)}`}
+              onClick={() => {
+                borrar(p);
+              }}
+            >
               ✕
             </button>
           </li>
@@ -88,6 +107,7 @@ export const App = ({ cargar, ...resto }: PropsApp): JSX.Element => {
   const [proyectos, setProyectos] = useState<readonly Proyecto[]>([]);
   const [abierto, setAbierto] = useState<Proyecto | null>(null);
   const [capas, setCapas] = useState<readonly CapasMunicipio[]>([]);
+  const [diario, setDiario] = useState(false);
   const refrescar = async (almacen: Almacen): Promise<void> => {
     setProyectos(await almacen.listar());
     setCapas(await almacen.listarCapas());
@@ -111,32 +131,53 @@ export const App = ({ cargar, ...resto }: PropsApp): JSX.Element => {
     };
   }, [cargar]);
   if (arranque === null) return <Cargando error={error} aviso={aviso === '' && tarde ? tarda(paso) : aviso} />;
-  const { almacen } = arranque;
-  if (abierto !== null) {
+  return pantalla(arranque);
+  /** Ya arrancada: el PON abierto, el diario o la lista de PON. */
+  function pantalla(a: Arranque): JSX.Element {
+    const { almacen } = a;
+    if (abierto !== null) {
+      return (
+        <Editor
+          inicial={abierto}
+          servicios={{ ...resto, ...a, capas }}
+          alVolver={() => {
+            setAbierto(null);
+            void refrescar(almacen);
+          }}
+        />
+      );
+    }
+    if (diario) {
+      return (
+        <Diario
+          almacen={almacen}
+          proyectos={proyectos}
+          hoy={fechaLocal(Date.now())}
+          alVolver={() => {
+            setDiario(false);
+          }}
+        />
+      );
+    }
     return (
-      <Editor
-        inicial={abierto}
-        servicios={{ ...resto, ...arranque, capas }}
-        alVolver={() => {
-          setAbierto(null);
-          void refrescar(almacen);
+      <Inicio
+        abrirDiario={() => {
+          setDiario(true);
+        }}
+        proyectos={proyectos}
+        abrir={setAbierto}
+        nuevo={() => {
+          setAbierto(proyectoNuevo(nuevoId(), new Date(), recuerdosDe(proyectos[0])));
+        }}
+        capas={capas}
+        cargarCapas={async (archivo) => {
+          await almacen.guardarCapas(await capasDeArchivo(archivo, new Date().toISOString().slice(0, 10)));
+          await refrescar(almacen);
+        }}
+        borrar={(p) => {
+          if (confirm(`¿Borrar ${nombre(p)} y todo su trabajo?`)) void almacen.borrar(p.id).then(() => refrescar(almacen));
         }}
       />
     );
   }
-  return (
-    <Inicio
-      proyectos={proyectos}
-      abrir={setAbierto}
-      nuevo={() => { setAbierto(proyectoNuevo(nuevoId(), new Date(), recuerdosDe(proyectos[0]))); }}
-      capas={capas}
-      cargarCapas={async (archivo) => {
-        await almacen.guardarCapas(await capasDeArchivo(archivo, new Date().toISOString().slice(0, 10)));
-        await refrescar(almacen);
-      }}
-      borrar={(p) => {
-        if (confirm(`¿Borrar ${nombre(p)} y todo su trabajo?`)) void almacen.borrar(p.id).then(() => refrescar(almacen));
-      }}
-    />
-  );
 };

@@ -64,6 +64,7 @@ export const TramoTarjeta = ({ tramo, indice, enviar }: Props): JSX.Element => {
           alCambiar={cambiarCodigo}
         />
       </div>
+ <Texto etiqueta="Bobina del cable (matrícula)" valor={tramo.bobina} alCambiar={(b) => { cambiar({ bobina: b.toUpperCase() }); }} />
       <Casilla etiqueta="Embridado (sin taladrar)" valor={tramo.embridado} alCambiar={(embridado) => { cambiar({ embridado }); }} />
     </article>
   );
