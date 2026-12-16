@@ -10,7 +10,8 @@ import type { Din, Vertical } from '../../din/tipos.js';
 import { Avisos, Numero, Selector, Texto } from '../campos.js';
 import { OPCIONES_CAJA, VerticalEditor } from './VerticalEditor.js';
 
-type CampoTexto = 'calle' | 'numeros' | 'direccion' | 'municipio' | 'provincia' | 'pon' | 'centralFtth' | 'contactoLlaves' | 'telefono' | 'ubicacionCto';
+type CampoTexto =
+  'calle' | 'numeros' | 'direccion' | 'municipio' | 'provincia' | 'pon' | 'centralFtth' | 'contactoLlaves' | 'telefono' | 'ubicacionCto';
 
 const CAMPOS: readonly (readonly [CampoTexto, string])[] = [
   ['calle', 'Calle'],
@@ -68,7 +69,12 @@ const Cto = ({ din, capas, cambiar }: PropsCto): JSX.Element => {
         <div class="desde-capas">
           <p class="pista">{`Según replanteo: ${resumenEdificios(edificios)}`}</p>
           <p class="pista">Revisa los datos y cambia lo que no cuadre: replanteo a veces se equivoca.</p>
-          <button type="button" onClick={() => { cambiar(datosDeCapas(din, edificios)); }}>
+          <button
+            type="button"
+            onClick={() => {
+              cambiar(datosDeCapas(din, edificios));
+            }}
+          >
             Volver a poner lo de las capas
           </button>
         </div>
@@ -79,8 +85,21 @@ const Cto = ({ din, capas, cambiar }: PropsCto): JSX.Element => {
 
 const Demanda = ({ din, cambiar }: { readonly din: Din; readonly cambiar: Cambiar }): JSX.Element => (
   <div class="rejilla">
-    <Selector etiqueta="Caja" valor={din.cajaDemanda} opciones={OPCIONES_CAJA} alCambiar={(cajaDemanda) => { cambiar({ cajaDemanda }); }} />
-    <Numero etiqueta="Metros acometida 12FO" valor={din.metrosDemanda} alCambiar={(metrosDemanda) => { cambiar({ metrosDemanda }); }} />
+    <Selector
+      etiqueta="Caja"
+      valor={din.cajaDemanda}
+      opciones={OPCIONES_CAJA}
+      alCambiar={(cajaDemanda) => {
+        cambiar({ cajaDemanda });
+      }}
+    />
+    <Numero
+      etiqueta="Metros acometida 12FO"
+      valor={din.metrosDemanda}
+      alCambiar={(metrosDemanda) => {
+        cambiar({ metrosDemanda });
+      }}
+    />
   </div>
 );
 
@@ -96,13 +115,21 @@ const Risers = ({ din, cambiar }: { readonly din: Din; readonly cambiar: Cambiar
           key={v.id}
           vertical={v}
           indice={i}
-          cambiar={(cambios) => { poner(din.verticales.map((x) => (x.id === v.id ? { ...x, ...cambios } : x))); }}
+          cambiar={(cambios) => {
+            poner(din.verticales.map((x) => (x.id === v.id ? { ...x, ...cambios } : x)));
+          }}
           quitar={() => {
             if (confirm(`¿Quitar el Riser ${nombreVertical(i)}?`)) poner(din.verticales.filter((x) => x.id !== v.id));
           }}
         />
       ))}
-      <button type="button" disabled={llena} onClick={() => { poner([...din.verticales, verticalNueva()]); }}>
+      <button
+        type="button"
+        disabled={llena}
+        onClick={() => {
+          poner([...din.verticales, verticalNueva()]);
+        }}
+      >
         Añadir Riser
       </button>
       {llena && <p class="pista">{`La plantilla de ${String(din.modelo)} verticales está completa: para más Risers elige la de 4.`}</p>}
@@ -118,28 +145,48 @@ export const DinEditor = ({ din, enviar, capas }: Props): JSX.Element => {
   return (
     <div class="editor-din">
       <Avisos lista={avisosDin(din)} />
- <Selector
+      <Selector
         etiqueta="Plantilla DIN"
         valor={din.modelo === 4 ? '4' : '2'}
         opciones={MODELOS}
-        alCambiar={(m) => { cambiar({ modelo: Number(m) as ModeloDin }); }}
+        alCambiar={(m) => {
+          cambiar({ modelo: Number(m) as ModeloDin });
+        }}
       />
- <Cto din={din} capas={capas} cambiar={cambiar} />
-      <Selector etiqueta="Tipo de edificio" valor={din.tipo} opciones={TIPOS} alCambiar={(tipo) => { cambiar({ tipo }); }} />
+      <Cto din={din} capas={capas} cambiar={cambiar} />
+      <Selector
+        etiqueta="Tipo de edificio"
+        valor={din.tipo}
+        opciones={TIPOS}
+        alCambiar={(tipo) => {
+          cambiar({ tipo });
+        }}
+      />
       <div class="rejilla">
         {CAMPOS.map(([clave, etiqueta]) => (
-          <Texto key={clave} etiqueta={etiqueta} valor={din[clave]} alCambiar={(v) => { cambiar({ [clave]: v }); }} />
+          <Texto
+            key={clave}
+            etiqueta={etiqueta}
+            valor={din[clave]}
+            alCambiar={(v) => {
+              cambiar({ [clave]: v });
+            }}
+          />
         ))}
         <Selector
           etiqueta="Planta de la CTO"
           valor={din.plantaCto === -1 ? '-1' : '0'}
           opciones={PLANTAS_CTO}
-          alCambiar={(p) => { cambiar({ plantaCto: p === '-1' ? -1 : 0 }); }}
+          alCambiar={(p) => {
+            cambiar({ plantaCto: p === '-1' ? -1 : 0 });
+          }}
         />
         <Numero
           etiqueta="UUIIs (si no salen de las viviendas)"
           valor={din.uuiiManual ?? 0}
-          alCambiar={(n) => { cambiar({ uuiiManual: n === 0 ? null : n }); }}
+          alCambiar={(n) => {
+            cambiar({ uuiiManual: n === 0 ? null : n });
+          }}
         />
       </div>
       <Detalle din={din} cambiar={cambiar} />

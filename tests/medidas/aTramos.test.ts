@@ -26,6 +26,8 @@ describe('aTramo', () => {
       bobina: '',
       tirada: 'NUEVA 1>01E4991',
     });
+    const aerea = agrupar(piezas('500 punta en a\n400 punta en b'), {}, { 'A>B': 'pos' }).tiradas[0];
+    expect(aTramo(aerea ?? ({} as never), 'x')).toMatchObject({ can: 0, pos: 100 });
     expect(aTramo(tirada('(bobina 31661) 500 punta en a\n400 punta en b'), 'x').bobina).toBe('31661');
   });
 
@@ -65,6 +67,7 @@ describe('alDia', () => {
 
   it('para ponerlo al día cambia los metros, la malla (con su código) y la bobina, y no crea otro', () => {
     const viejo = { ...tramo, can: 1, fach: 2, int: 3, malla: { metros: 9, codigo: 'X' as const }, bobina: '', tirada: null, pos: 5 };
-    expect(cambiosDeTirada(t, viejo)).toEqual({ can: 60, fach: 40, int: 0, malla: { metros: 30, codigo: 'X' }, bobina: '7', tirada: 'A>B' });
+    expect(cambiosDeTirada(t, viejo)).toEqual({ can: 60, fach: 40, int: 0, pos: 0, malla: { metros: 30, codigo: 'X' }, bobina: '7', tirada: 'A>B' });
+    expect(alDia(t, { ...tramo, pos: 5 })).toBe(false);
   });
 });

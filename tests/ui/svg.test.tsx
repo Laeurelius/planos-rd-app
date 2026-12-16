@@ -33,7 +33,7 @@ describe('PrimitivasSvg', () => {
     expect(el('text', 0).textContent).toBe('T1-162 m');
     expect(el('text', 0).getAttribute('font-weight')).toBe('bold');
     expect(el('text', 1).getAttribute('font-weight')).toBe('normal');
-    expect(el('line', 0).getAttribute('stroke-dasharray')).toBe('3 2');
+    expect(el('line', 0).getAttribute('stroke-dasharray')).toBe('7.2 4.8');
     expect(el('line', 1).getAttribute('stroke-dasharray')).toBeNull();
     expect(el('rect', 0).getAttribute('fill')).toBe('none');
     expect(el('rect', 0).getAttribute('stroke')).toBe('rgb(0 0 0)');

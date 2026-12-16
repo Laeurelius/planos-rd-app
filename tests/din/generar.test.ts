@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { generarDin } from '../../src/din/generar.js';
 import { PLANTILLAS } from '../../src/din/plantillas.js';
 import { leerTextos } from '../pdf/leer.js';
+import { textoNuevo } from '../../src/din/textos.js';
 import { din114680 } from './fabricas.js';
 
 const plantilla = (n: 2 | 4): Uint8Array => new Uint8Array(readFileSync(`src/din/plantillas/din-${String(n)}-verticales.pdf`));
@@ -25,6 +26,12 @@ describe('generarDin', () => {
     const caja = PLANTILLAS[2].cajaCto;
     const cto = textos.find((t) => t.texto === '114680' && t.y > caja.y && t.y < caja.y + caja.alto);
     expect(cto?.x).toBeGreaterThan(caja.x);
+  });
+
+  it('escribe también los textos libres que se han añadido encima', async () => {
+    const libre = { ...textoNuevo('t', { x: 900, y: 100 }), texto: 'Hola DIGI\nSegunda', color: '#ff0000' };
+    const textos = await leerTextos(await generarDin(din114680({ textos: [libre] }), plantilla(2)));
+    expect(textos.map((t) => t.texto)).toEqual(expect.arrayContaining(['Hola DIGI', 'Segunda']));
   });
 
   it('con la plantilla de 4 verticales también', async () => {

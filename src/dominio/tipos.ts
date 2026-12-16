@@ -56,6 +56,12 @@ export interface Rect {
   readonly alto: number;
 }
 
+/**
+ * Cajas que la brigada pone donde se han instalado de verdad (replanteo a veces las sitúa mal):
+ * fachada Z24 (azul), empalme (naranja) y CTO en arqueta (rosa).
+ */
+export type TipoCajaPlano = 'cajaFachada' | 'cajaEmpalme' | 'cajaArqueta';
+
 /** Lo que se pinta encima del mapa del plano. */
 export type Marca =
   | { readonly tipo: 'etiqueta'; readonly id: string; readonly tramoId: string; readonly pos: Punto; readonly flecha: Punto | null }
@@ -63,7 +69,10 @@ export type Marca =
   | { readonly tipo: 'embridado'; readonly id: string; readonly puntos: readonly Punto[] }
   /** Recorrido nuevo dibujado por la brigada cuando el de replanteo no se puede hacer (azul continuo). */
   | { readonly tipo: 'recorrido'; readonly id: string; readonly puntos: readonly Punto[] }
-  | { readonly tipo: 'noViable'; readonly id: string; readonly pos: Punto };
+  /** Línea azul discontinua dibujada a dedo. */
+  | { readonly tipo: 'discontinuo'; readonly id: string; readonly puntos: readonly Punto[] }
+  | { readonly tipo: 'noViable'; readonly id: string; readonly pos: Punto }
+  | { readonly tipo: TipoCajaPlano; readonly id: string; readonly pos: Punto };
 
 export interface Totales {
   readonly fibra: number;

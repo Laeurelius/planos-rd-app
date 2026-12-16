@@ -50,5 +50,6 @@ export const din114680 = (cambios: Partial<Din> = {}): Din => ({
       cds: [0, 2],
     }),
   ],
+  textos: [],
   ...cambios,
 });

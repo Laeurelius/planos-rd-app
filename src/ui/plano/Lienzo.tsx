@@ -1,10 +1,10 @@
 import type { JSX } from 'preact';
-import { useLayoutEffect, useRef, useState, type StateUpdater, type Dispatch } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { Punto } from '../../dominio/tipos.js';
 import { AZUL_RECORRIDO, type Primitiva } from '../../pdf/primitivas.js';
 import { colorCss, PrimitivasSvg } from '../Svg.js';
 import { aPuntoPdf } from './capas.js';
-import { empezarPellizco, seguirPellizco, type Ampliacion, type Dedo, type InicioPellizco } from './pellizco.js';
+import { Ampliable } from '../Ampliable.js';
 
 /** La página del PDF ya convertida en imagen, con su tamaño en puntos. */
 export interface ImagenPlano {
@@ -15,8 +15,6 @@ export interface ImagenPlano {
   readonly iconos: readonly Punto[];
 }
 
-const ZOOM_MAX = 6;
-const PASO = 1.5;
 /** Temblor del dedo que se ignora al enderezar, en píxeles de pantalla. */
 const TEMBLOR_PX = 6;
 
@@ -26,8 +24,8 @@ interface Props {
   readonly imagen: ImagenPlano;
   readonly prims: readonly Primitiva[];
   readonly alTocar: (p: Punto) => void;
-  /** Con la herramienta de recorrido, arrastrar el dedo dibuja en vez de mover el plano. */
-  readonly dibujar: boolean;
+  /** Con las herramientas de línea, arrastrar el dedo dibuja (continua o discontinua) en vez de mover el plano. */
+  readonly dibujar: 'continuo' | 'discontinuo' | null;
   readonly alTrazar: AlTrazar;
 }
 
@@ -51,7 +49,7 @@ const useTrazo = ({ imagen, dibujar, alTrazar }: Props): Trazo => {
   return {
     puntos,
     empezar: (e): void => {
-      if (dibujar) poner([punto(e)]);
+      if (dibujar !== null) poner([punto(e)]);
     },
     seguir: (e): void => {
       if (actual.current !== null) poner([...actual.current, punto(e)]);
@@ -65,9 +63,15 @@ const useTrazo = ({ imagen, dibujar, alTrazar }: Props): Trazo => {
   };
 };
 
-const TrazoEnCurso = ({ puntos }: { readonly puntos: readonly Punto[] | null }): JSX.Element | null =>
+interface PropsTrazo {
+  readonly puntos: readonly Punto[] | null;
+  readonly discontinuo: boolean;
+}
+
+const TrazoEnCurso = ({ puntos, discontinuo }: PropsTrazo): JSX.Element | null =>
   puntos === null ? null : (
     <polyline
+      {...(discontinuo ? { 'stroke-dasharray': '6 4' } : {})}
       points={puntos.map((p) => `${String(p.x)},${String(p.y)}`).join(' ')}
       fill="none"
       stroke={colorCss(AZUL_RECORRIDO)}
@@ -75,100 +79,30 @@ const TrazoEnCurso = ({ puntos }: { readonly puntos: readonly Punto[] | null }):
     />
   );
 
-interface Pellizco {
-  readonly marco: { current: HTMLDivElement | null };
-  readonly empezar: (e: TouchEvent) => void;
-  readonly seguir: (e: TouchEvent) => void;
-  readonly acabar: () => void;
-}
-
-/** Los dos primeros dedos sobre el plano, si hay dos. */
-const pareja = (e: TouchEvent): readonly [Dedo, Dedo] | null => {
-  const [a, b] = Array.from(e.touches, (t) => ({ x: t.clientX, y: t.clientY }));
-  return a === undefined || b === undefined ? null : [a, b];
-};
-
-const marcoDe = (el: HTMLDivElement): Ampliacion & { left: number; top: number } => {
-  const { left, top } = el.getBoundingClientRect();
-  return { left, top, scrollLeft: el.scrollLeft, scrollTop: el.scrollTop, zoom: 1 };
-};
-
-/** Dos dedos sobre el plano lo amplían; el desplazamiento se aplica cuando la hoja ya tiene el tamaño nuevo. */
-const usePellizco = (zoom: number, setZoom: Dispatch<StateUpdater<number>>): Pellizco => {
-  const marco = useRef<HTMLDivElement | null>(null);
-  const inicio = useRef<InicioPellizco | null>(null);
-  const pendiente = useRef<Ampliacion | null>(null);
-  useLayoutEffect(() => {
-    const p = pendiente.current;
-    if (p === null || marco.current === null) return;
-    marco.current.scrollLeft = p.scrollLeft;
-    marco.current.scrollTop = p.scrollTop;
-  }, [zoom]);
-  return {
-    marco,
-    empezar: (e): void => {
-      const p = pareja(e);
-      inicio.current = p === null || marco.current === null ? null : empezarPellizco(...p, zoom, marcoDe(marco.current));
-    },
-    seguir: (e): void => {
-      const p = pareja(e);
-      if (p === null || inicio.current === null || marco.current === null) return;
-      e.preventDefault();
-      pendiente.current = seguirPellizco(inicio.current, ...p, marcoDe(marco.current), ZOOM_MAX);
-      setZoom(pendiente.current.zoom);
-    },
-    acabar: (): void => {
-      inicio.current = null;
-    },
-  };
-};
-
 export const Lienzo = (props: Props): JSX.Element => {
   const { imagen, prims, alTocar, dibujar } = props;
-  const [zoom, setZoom] = useState(1);
   const trazo = useTrazo(props);
-  const pellizco = usePellizco(zoom, setZoom);
   const tocar = (e: MouseEvent): void => {
     const svg = e.currentTarget as SVGSVGElement;
     alTocar(aPuntoPdf({ x: e.clientX, y: e.clientY }, svg.getBoundingClientRect(), imagen));
   };
   return (
-    <div class="lienzo">
-      <div class="zoom">
-        <button type="button" aria-label="Alejar" onClick={() => { setZoom((z) => Math.max(1, z / PASO)); }}>
-          −
-        </button>
-        <span>{`${String(Math.round(zoom * 100))} %`}</span>
-        <button type="button" aria-label="Acercar" onClick={() => { setZoom((z) => Math.min(ZOOM_MAX, z * PASO)); }}>
-          +
-        </button>
-      </div>
-      <div
-        class="marco-plano"
-        ref={pellizco.marco}
-        onTouchStart={pellizco.empezar}
-        onTouchMove={pellizco.seguir}
-        onTouchEnd={pellizco.acabar}
-        onTouchCancel={pellizco.acabar}
+    <Ampliable>
+      <img src={imagen.url} alt="Plano" />
+      <svg
+        viewBox={`0 0 ${String(imagen.ancho)} ${String(imagen.alto)}`}
+        role="img"
+        aria-label="Marcas del plano"
+        class={dibujar === null ? '' : 'dibujando'}
+        onClick={tocar}
+        onPointerDown={trazo.empezar}
+        onPointerMove={trazo.seguir}
+        onPointerUp={trazo.acabar}
+        onPointerLeave={trazo.acabar}
       >
-        <div class="hoja-plano" style={{ width: `${String(zoom * 100)}%` }}>
-          <img src={imagen.url} alt="Plano" />
-          <svg
-            viewBox={`0 0 ${String(imagen.ancho)} ${String(imagen.alto)}`}
-            role="img"
-            aria-label="Marcas del plano"
-            class={dibujar ? 'dibujando' : ''}
-            onClick={tocar}
-            onPointerDown={trazo.empezar}
-            onPointerMove={trazo.seguir}
-            onPointerUp={trazo.acabar}
-            onPointerLeave={trazo.acabar}
-          >
-            <PrimitivasSvg prims={prims} />
-            <TrazoEnCurso puntos={trazo.puntos} />
-          </svg>
-        </div>
-      </div>
-    </div>
+        <PrimitivasSvg prims={prims} />
+        <TrazoEnCurso puntos={trazo.puntos} discontinuo={dibujar === 'discontinuo'} />
+      </svg>
+    </Ampliable>
   );
 };

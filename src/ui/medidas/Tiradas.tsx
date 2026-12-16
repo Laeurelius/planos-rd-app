@@ -4,7 +4,7 @@ import { nuevoId } from '../../app/id.js';
 import { nombreTramo } from '../../dominio/calculos.js';
 import type { Tramo } from '../../dominio/tipos.js';
 import { aTramo, alDia, cambiosDeTirada, tramoDe } from '../../medidas/aTramos.js';
-import { metrosMalla, type Agrupado, type Bobina, type MallaTirada, type Tirada } from '../../medidas/tiradas.js';
+import { metrosMalla, type Agrupado, type Bobina, type MallaTirada, type Tirada, type TipoMetros } from '../../medidas/tiradas.js';
 import { Avisos, Selector } from '../campos.js';
 
 interface Props {
@@ -21,15 +21,25 @@ const resumen = (t: Tirada): string => {
     ['CAN', t.can],
     ['FACH', t.fach],
     ['INT', t.int],
+    ['POS', t.pos],
     ['Malla', metrosMalla(t)],
   ];
   const hechas = partes.filter(([, n]) => n > 0).map(([nombre, n]) => `${nombre} ${String(n)}`);
-  return [metros(t.can + t.fach + t.int), ...hechas].join(' · ');
+  return [metros(t.can + t.fach + t.int + t.pos), ...hechas].join(' · ');
 };
 
 const pasar = (enviar: Props['enviar'], tiradas: readonly Tirada[]): void => {
   enviar({ tipo: 'anadirTramos', tramos: tiradas.map((t) => aTramo(t, nuevoId())) });
 };
+
+/** Lo que la brigada puede decir de los metros de una tirada antes de pasarla a tramos. */
+const TIPOS: readonly (readonly [TipoMetros | '', string])[] = [
+  ['', 'Según ict / tsf del chat'],
+  ['can', 'Todo canalizado'],
+  ['fach', 'Todo fachada'],
+  ['int', 'Todo interior'],
+  ['pos', 'Todo aéreo (poste)'],
+];
 
 type PropsTirada = { readonly tirada: Tirada; readonly tramos: readonly Tramo[] } & Pick<Props, 'enviar'>;
 
@@ -54,6 +64,12 @@ const TiradaTarjeta = ({ tirada, tramos, enviar }: PropsTirada): JSX.Element => 
       <h3>{`${tirada.origen} → ${tirada.destino}`}</h3>
       <p>{resumen(tirada)}</p>
       {tirada.bobina !== null && <p class="bobina-tirada">{`Bobina ${tirada.bobina}`}</p>}
+      <Selector
+        etiqueta="Tipo de metros"
+        valor={tirada.tipo ?? ''}
+        opciones={TIPOS}
+        alCambiar={(metros) => { enviar({ tipo: 'tipoTirada', tirada: tirada.clave, metros: metros === '' ? null : metros }); }}
+      />
       {tramo === undefined ? (
         <button type="button" onClick={() => { pasar(enviar, [tirada]); }}>
           Pasar a tramos

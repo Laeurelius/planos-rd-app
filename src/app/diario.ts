@@ -37,10 +37,10 @@ export const trabajoDelDia = (proyectos: readonly Proyecto[], fecha: string): Tr
   const delDia = proyectos
     .map((p) => ({ p, mensajes: p.medidas.filter((m) => fechaLocal(m.hora) === fecha) }))
     .filter(({ mensajes }) => mensajes.length > 0)
-    .map(({ p, mensajes }) => ({ p, tiradas: agrupar(mensajes.flatMap((m) => piezas(m.texto)), p.mallas).tiradas }));
+    .map(({ p, mensajes }) => ({ p, tiradas: agrupar(mensajes.flatMap((m) => piezas(m.texto)), p.mallas, p.tiposTirada).tiradas }));
   const tiradas = delDia.flatMap((d) => d.tiradas);
   return {
-    cable: tiradas.reduce((s, t) => s + t.can + t.fach + t.int, 0),
+    cable: tiradas.reduce((s, t) => s + t.can + t.fach + t.int + t.pos, 0),
     malla: tiradas.reduce((s, t) => s + metrosMalla(t), 0),
     pons: delDia.filter((d) => d.tiradas.length > 0).map((d) => nombrePon(d.p)),
   };

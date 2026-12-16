@@ -1,0 +1,189 @@
+/* Barras de herramientas al estilo de los editores: iconos grandes, grupos y la elegida resaltada. */
+.herramientas {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.5rem;
+  background: #16213a;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-alta);
+  scrollbar-width: none;
+}
+
+.grupo-herramientas {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.06);
+  flex-shrink: 0;
+}
+
+.grupo-herramientas + .grupo-herramientas {
+  margin-left: 0.25rem;
+}
+
+.herramientas .herramienta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  width: 4.1rem;
+  min-height: 3.6rem;
+  padding: 0.3rem 0.2rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #c9d4ea;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: background 0.15s var(--curva), transform 0.15s var(--curva);
+}
+
+.herramientas .icono {
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.herramientas .herramienta:active {
+  transform: scale(0.94);
+}
+
+.herramientas .herramienta[aria-pressed='true'] {
+  background: var(--degradado);
+  color: #fff;
+  box-shadow: 0 0 0 2px #fff inset, 0 4px 12px rgb(18 181 201 / 0.45);
+}
+
+.opciones-herramienta {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border-radius: var(--radio);
+  border-left: 4px solid var(--turquesa);
+  box-shadow: var(--sombra);
+}
+
+.opciones-herramienta h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+  color: var(--azul-oscuro);
+}
+
+.opciones-herramienta .pista {
+  margin: 0;
+}
+
+/* Editor del DIN: la hoja va en el flujo (no hay imagen debajo que le dé el tamaño). */
+.hoja-plano svg.hoja-din {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.textos-libres .asa {
+  fill: transparent;
+  cursor: move;
+  /* Arrastrar un texto lo mueve; fuera de los textos el dedo desplaza la hoja. */
+  touch-action: none;
+}
+
+.hoja-din .seleccion {
+  fill: rgb(18 181 201 / 0.08);
+  stroke: var(--turquesa);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.herramientas .icono-letra {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff;
+  color: #16213a;
+  font-size: 1.1rem;
+}
+
+.herramientas .herramienta:disabled {
+  opacity: 0.35;
+}
+
+.panel-texto {
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  background: #fff;
+  border-radius: var(--radio);
+  border-left: 4px solid var(--turquesa);
+  box-shadow: var(--sombra-alta);
+}
+
+.fila-formato,
+.paleta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.fila-formato .tam {
+  min-width: 3.5rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.fila-formato .negrita {
+  font-weight: 900;
+}
+
+.fila-formato .negrita[aria-pressed='true'] {
+  background: var(--degradado);
+  color: #fff;
+}
+
+.paleta .muestra {
+  width: 2.4rem;
+  min-width: 0;
+  height: 2.4rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--borde);
+}
+
+.paleta .muestra[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--turquesa);
+}
+
+.paleta input[type='color'] {
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.datos-din {
+  margin-top: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.datos-din summary {
+  font-weight: 700;
+  color: var(--azul-oscuro);
+  cursor: pointer;
+  padding: 0.25rem 0;
+}

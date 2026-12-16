@@ -1,4 +1,5 @@
 import type { ModeloDin } from './plantillas.js';
+import type { TextoDin } from './textos.js';
 
 /** HTTB002: CD pequeña de 8 puertos. HTTB001: caja grande de 16 puertos. */
 export type TipoCaja = 'HTTB002' | 'HTTB001';
@@ -54,6 +55,8 @@ export interface Din {
   readonly metrosDemanda: number;
   readonly uuiiManual: number | null;
   readonly verticales: readonly Vertical[];
+  /** Textos libres escritos encima de la plantilla con el editor. */
+  readonly textos: readonly TextoDin[];
 }
 
 export interface CdNumerada {

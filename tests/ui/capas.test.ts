@@ -10,7 +10,8 @@ import { proyecto } from './fabricas.js';
 
 const equis: Marca = { tipo: 'noViable', id: 'x1', pos: { x: 50, y: 50 } };
 const nota: Marca = { tipo: 'nota', id: 'n1', texto: 'Hola', pos: { x: 10, y: 10 }, flecha: null };
-const p = proyecto({ tramos: [tramo({ id: 'a', fach: 162 })], marcas: [equis, nota] });
+const caja: Marca = { tipo: 'cajaFachada', id: 'z1', pos: { x: 90, y: 90 } };
+const p = proyecto({ tramos: [tramo({ id: 'a', fach: 162 })], marcas: [equis, nota, caja] });
 
 const textos = (prims: ReturnType<typeof capasPlano>): string[] => prims.flatMap((x) => (x.tipo === 'texto' ? [x.texto] : []));
 
@@ -41,6 +42,7 @@ describe('capasPlano', () => {
         .length;
     expect(azules('x1')).toBe(1);
     expect(azules('n1')).toBe(1);
+    expect(azules('z1')).toBe(1);
     expect(azules('zz')).toBe(0);
     expect(azules(null)).toBe(0);
   });

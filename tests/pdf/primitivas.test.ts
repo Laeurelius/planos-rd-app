@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flecha, textoEnCaja, type Primitiva } from '../../src/pdf/primitivas.js';
+import { flecha, textoEnCaja, trazos, type Primitiva } from '../../src/pdf/primitivas.js';
 import { medidorFijo } from './medidor.js';
 
 const textos = (prims: readonly Primitiva[]): string[] =>
@@ -50,5 +50,12 @@ describe('textoEnCaja (no cabe)', () => {
   it('si no cabe ni con la letra más pequeña, la deja en el mínimo', () => {
     const [t] = textoEnCaja({ x: 0, y: 0, ancho: 4, alto: 2 }, 'Texto muy largo', { tamMax: 8, medidor: medidorFijo, multilinea: true });
     expect(t).toMatchObject({ tam: 3, texto: 'Texto muy largo' });
+  });
+});
+
+describe('trazos de una línea discontinua', () => {
+  it('se alargan con el grosor, para que la gruesa no parezca de puntos', () => {
+    expect(trazos(1)).toEqual([3, 2]);
+    expect(trazos(2.5)).toEqual([6, 4]);
   });
 });

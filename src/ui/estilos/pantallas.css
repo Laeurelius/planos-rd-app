@@ -128,18 +128,6 @@
   padding: 0.25rem 0;
 }
 
-.herramientas {
-  display: flex;
-  gap: 0.4rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
-  scrollbar-width: none;
-}
-
-.herramientas button {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
 
 .zoom {
   display: flex;
@@ -198,15 +186,6 @@
 
 .lista-din button {
   flex-shrink: 0;
-}
-
-.vista-din {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--borde);
-  border-radius: 8px;
-  margin-top: 1rem;
-  background: white;
 }
 
 .editor-din > button {

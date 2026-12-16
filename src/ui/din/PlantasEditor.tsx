@@ -42,16 +42,41 @@ export const PlantasEditor = ({ vertical: v, cambiar }: Props): JSX.Element => {
     <>
       {plantas.map((p, i) => (
         <div class="fila planta" key={i}>
-          <Texto etiqueta={nombrePlanta(i)} valor={p.viviendas} pista="A,B,C" alCambiar={(viviendas) => { cambiar({ plantas: conPlanta(v, i, { ...p, viviendas }) }); }} />
-          <Numero etiqueta="Locales" valor={p.locales} alCambiar={(locales) => { cambiar({ plantas: conPlanta(v, i, { ...p, locales }) }); }} />
+          <Texto
+            etiqueta={nombrePlanta(i)}
+            valor={p.viviendas}
+            pista="A,B,C"
+            alCambiar={(viviendas) => {
+              cambiar({ plantas: conPlanta(v, i, { ...p, viviendas }) });
+            }}
+          />
+          <Numero
+            etiqueta="Locales"
+            valor={p.locales}
+            alCambiar={(locales) => {
+              cambiar({ plantas: conPlanta(v, i, { ...p, locales }) });
+            }}
+          />
           {i === ultima && i >= EN_PLANTILLA && (
-            <button type="button" class="peligro" aria-label={`Quitar ${nombrePlanta(i)}`} onClick={() => { cambiar(sinUltima(v)); }}>
+            <button
+              type="button"
+              class="peligro"
+              aria-label={`Quitar ${nombrePlanta(i)}`}
+              onClick={() => {
+                cambiar(sinUltima(v));
+              }}
+            >
               ✕
             </button>
           )}
         </div>
       ))}
-      <button type="button" onClick={() => { cambiar({ plantas: plantasHasta(v.plantas, plantas.length + 1) }); }}>
+      <button
+        type="button"
+        onClick={() => {
+          cambiar({ plantas: plantasHasta(v.plantas, plantas.length + 1) });
+        }}
+      >
         Añadir planta
       </button>
       <fieldset class="plantas-cd">
@@ -64,7 +89,9 @@ export const PlantasEditor = ({ vertical: v, cambiar }: Props): JSX.Element => {
             class="chip"
             aria-label={`CD en ${nombrePlanta(i)}`}
             aria-pressed={cds.includes(i)}
-            onClick={() => { cambiar({ cds: alternarCd(v, i) }); }}
+            onClick={() => {
+              cambiar({ cds: alternarCd(v, i) });
+            }}
           >
             {corto(i)}
           </button>

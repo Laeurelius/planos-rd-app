@@ -32,15 +32,53 @@ export const VerticalEditor = ({ vertical: v, indice, cambiar, quitar }: Props):
         </button>
       </header>
       <div class="rejilla">
-        <Texto etiqueta="Portal" valor={v.portal} alCambiar={(portal) => { cambiar({ portal }); }} />
-        <Numero etiqueta="Metros Riser" valor={v.metros} alCambiar={(metros) => { cambiar({ metros }); }} />
-        <Selector etiqueta="Fibras" valor={v.fibras === 48 ? '48' : '24'} opciones={FIBRAS} alCambiar={(f) => { cambiar({ fibras: f === '48' ? 48 : 24 }); }} />
-        <Texto etiqueta="Módulo" valor={v.modulo} pista="114469A" alCambiar={(modulo) => { cambiar({ modulo }); }} />
-        <Selector etiqueta="Caja de las CD" valor={v.caja} opciones={OPCIONES_CAJA} alCambiar={(caja) => { cambiar({ caja }); }} />
+        <Texto
+          etiqueta="Portal"
+          valor={v.portal}
+          alCambiar={(portal) => {
+            cambiar({ portal });
+          }}
+        />
+        <Numero
+          etiqueta="Metros Riser"
+          valor={v.metros}
+          alCambiar={(metros) => {
+            cambiar({ metros });
+          }}
+        />
+        <Selector
+          etiqueta="Fibras"
+          valor={v.fibras === 48 ? '48' : '24'}
+          opciones={FIBRAS}
+          alCambiar={(f) => {
+            cambiar({ fibras: f === '48' ? 48 : 24 });
+          }}
+        />
+        <Texto
+          etiqueta="Módulo"
+          valor={v.modulo}
+          pista="114469A"
+          alCambiar={(modulo) => {
+            cambiar({ modulo });
+          }}
+        />
+        <Selector
+          etiqueta="Caja de las CD"
+          valor={v.caja}
+          opciones={OPCIONES_CAJA}
+          alCambiar={(caja) => {
+            cambiar({ caja });
+          }}
+        />
       </div>
       <PlantasEditor vertical={v} cambiar={cambiar} />
       {v.cds !== null && (
-        <button type="button" onClick={() => { cambiar({ cds: null }); }}>
+        <button
+          type="button"
+          onClick={() => {
+            cambiar({ cds: null });
+          }}
+        >
           Volver a la propuesta
         </button>
       )}

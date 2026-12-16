@@ -5,7 +5,7 @@ import { contenidoTabla, tablaAPrimitivas } from '../../asbuilt/tabla.js';
 import type { Marca, Punto, Rect } from '../../dominio/tipos.js';
 import type { Proyecto } from '../../app/proyecto.js';
 import { AZUL_DIGI, linea, NARANJA, rect, type Medidor, type Primitiva } from '../../pdf/primitivas.js';
-import type { EstadoPlano } from './herramientas.js';
+import { deUnPunto, type EstadoPlano } from './herramientas.js';
 
 const MARGEN = 3;
 const MEDIA_X = 8;
@@ -28,8 +28,9 @@ const trazoEnCurso = (puntos: readonly Punto[]): Primitiva[] => [
   ...puntos.map((p) => rect({ x: p.x - 2, y: p.y - 2, ancho: 4, alto: 4 }, NARANJA, null)),
 ];
 
+/** Las marcas de un punto (la X y la caja de fachada) se recuadran alrededor de ese punto. */
 const zonaDe = (marca: Marca, p: Proyecto, medidor: Medidor): Rect | null =>
-  marca.tipo === 'noViable'
+  deUnPunto(marca)
     ? { x: marca.pos.x - MEDIA_X, y: marca.pos.y - MEDIA_X, ancho: 2 * MEDIA_X, alto: 2 * MEDIA_X }
     : cajaDeMarca(marca, p.tramos, medidor);
 

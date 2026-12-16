@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ERROR_PLANTILLA } from '../../src/asbuilt/generar.js';
 import type { Marca } from '../../src/dominio/tipos.js';
@@ -108,6 +108,12 @@ describe('Plano', () => {
     expect(screen.getByText('Toca la marca que quieres mover')).toBeTruthy();
     herramienta('X roja (anulado)');
     expect(screen.getByText('Toca donde va la X de lo anulado')).toBeTruthy();
+    herramienta('Caja de fachada Z24 (azul)');
+    expect(screen.getByText('Toca donde se ha puesto de verdad la caja de fachada Z24')).toBeTruthy();
+    herramienta('Caja de empalme (naranja)');
+    expect(screen.getByText('Toca donde se ha puesto de verdad la caja de empalme')).toBeTruthy();
+    herramienta('CTO en arqueta (rosa)');
+    expect(screen.getByText('Toca donde se ha puesto de verdad la CTO en arqueta')).toBeTruthy();
     herramienta('Borrar');
     expect(screen.getByText('Toca la marca que quieres borrar')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Borrar' }).getAttribute('aria-pressed')).toBe('true');
@@ -193,6 +199,35 @@ describe('Plano', () => {
     expect(p.enviar).toHaveBeenCalledWith({
       tipo: 'marca',
       marca: expect.objectContaining({ tipo: 'recorrido', puntos: [{ x: 10, y: 10 }, { x: 110, y: 10 }] }) as unknown,
+    });
+  });
+
+  it('agrupa las herramientas con su icono y dice cuál está elegida', async () => {
+    render(<Plano {...props()} />);
+    await abierto();
+    const grupos = screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'));
+    expect(grupos).toEqual(['Textos', 'Líneas', 'Cajas y marcas', 'Editar']);
+    const lineas = screen.getByRole('group', { name: 'Líneas' });
+    expect(within(lineas).getAllByRole('button').map((b) => b.textContent)).toEqual(['Recorrido', 'Discontinua', 'Embridado']);
+    expect(lineas.querySelectorAll('svg.icono')).toHaveLength(3);
+    herramienta('CTO en arqueta (rosa)');
+    expect(screen.getByRole('heading', { name: 'CTO en arqueta (rosa)' })).toBeTruthy();
+  });
+
+  it('dibuja a dedo la línea discontinua azul', async () => {
+    const p = props();
+    render(<Plano {...p} />);
+    await abierto();
+    herramienta('Línea discontinua (azul)');
+    expect(screen.getByText(/Dibuja con el dedo la línea discontinua/)).toBeTruthy();
+    const svg = screen.getByRole('img', { name: 'Marcas del plano' });
+    fireEvent.pointerDown(svg, { clientX: 10, clientY: 10 });
+    fireEvent.pointerMove(svg, { clientX: 110, clientY: 12 });
+    expect(svg.querySelector('polyline')?.getAttribute('stroke-dasharray')).toBe('6 4');
+    fireEvent.pointerUp(svg, { clientX: 110, clientY: 12 });
+    expect(p.enviar).toHaveBeenCalledWith({
+      tipo: 'marca',
+      marca: expect.objectContaining({ tipo: 'discontinuo', puntos: [{ x: 10, y: 10 }, { x: 110, y: 10 }] }) as unknown,
     });
   });
 

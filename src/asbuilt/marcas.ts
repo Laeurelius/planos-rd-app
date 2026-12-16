@@ -1,15 +1,19 @@
 import { pares } from '../dominio/listas.js';
 import { etiquetaTramo } from '../dominio/calculos.js';
-import type { Marca, Punto, Rect, Tramo } from '../dominio/tipos.js';
+import type { Marca, Punto, Rect, TipoCajaPlano, Tramo } from '../dominio/tipos.js';
 import {
   AMARILLO,
+  AZUL_OSCURO,
   AZUL_RECORRIDO,
   flecha,
   linea,
   NARANJA,
+  NARANJA_OSCURO,
   NEGRO,
   rect,
   ROJO,
+  ROSA,
+  ROSA_OSCURO,
   textoEnCaja,
   type Color,
   type Medidor,
@@ -88,25 +92,45 @@ const dibujarCaja = (marca: MarcaConCaja, tramos: readonly Tramo[], medidor: Med
   ];
 };
 
-const dibujarTrazo = (puntos: readonly Punto[], color: Color, grosor: number): Primitiva[] =>
-  pares(puntos).map(([desde, hasta]) => linea(desde, hasta, color, grosor));
+const dibujarTrazo = (puntos: readonly Punto[], color: Color, grosor: number, discontinua: boolean): Primitiva[] =>
+  pares(puntos).map(([desde, hasta]) => linea(desde, hasta, color, grosor, discontinua));
 
 const dibujarX = ({ x, y }: Punto): Primitiva[] => [
   linea({ x: x - MEDIA_X, y: y - MEDIA_X }, { x: x + MEDIA_X, y: y + MEDIA_X }, ROJO, 2),
   linea({ x: x - MEDIA_X, y: y + MEDIA_X }, { x: x + MEDIA_X, y: y - MEDIA_X }, ROJO, 2),
 ];
 
+/** Lado del cuadrado de las cajas (como los de replanteo). */
+export const LADO_CAJA = 10;
+
+/** Relleno y borde de cada caja: fachada Z24 azul, empalme naranja y CTO en arqueta rosa. */
+const COLORES_CAJA: Readonly<Record<TipoCajaPlano, readonly [Color, Color]>> = {
+  cajaFachada: [AZUL_RECORRIDO, AZUL_OSCURO],
+  cajaEmpalme: [NARANJA, NARANJA_OSCURO],
+  cajaArqueta: [ROSA, ROSA_OSCURO],
+};
+
+type MarcaCaja = Extract<Marca, { tipo: TipoCajaPlano }>;
+
+export const esCajaPlano = (m: Marca): m is MarcaCaja => m.tipo in COLORES_CAJA;
+
+const dibujarCajaPlano = ({ tipo, pos: { x, y } }: MarcaCaja): Primitiva[] => {
+  const media = LADO_CAJA / 2;
+  const [relleno, borde] = COLORES_CAJA[tipo];
+  return [rect({ x: x - media, y: y - media, ancho: LADO_CAJA, alto: LADO_CAJA }, relleno, borde, 1)];
+};
+
+/** Color, grosor y si es discontinua cada línea: embridado naranja, recorrido azul y la discontinua azul. */
+const ESTILO_TRAZO: Readonly<Record<Extract<Marca, { puntos: unknown }>['tipo'], readonly [Color, number, boolean]>> = {
+  embridado: [NARANJA, 3, false],
+  recorrido: [AZUL_RECORRIDO, 2.5, false],
+  discontinuo: [AZUL_RECORRIDO, 2.5, true],
+};
+
 const dibujarMarca = (marca: Marca, tramos: readonly Tramo[], medidor: Medidor): Primitiva[] => {
-  switch (marca.tipo) {
-    case 'embridado':
-      return dibujarTrazo(marca.puntos, NARANJA, 3);
-    case 'recorrido':
-      return dibujarTrazo(marca.puntos, AZUL_RECORRIDO, 2.5);
-    case 'noViable':
-      return dibujarX(marca.pos);
-    default:
-      return dibujarCaja(marca, tramos, medidor);
-  }
+  if (esCajaPlano(marca)) return dibujarCajaPlano(marca);
+  if ('puntos' in marca) return dibujarTrazo(marca.puntos, ...ESTILO_TRAZO[marca.tipo]);
+  return marca.tipo === 'noViable' ? dibujarX(marca.pos) : dibujarCaja(marca, tramos, medidor);
 };
 
 export const marcasAPrimitivas = (marcas: readonly Marca[], tramos: readonly Tramo[], medidor: Medidor): Primitiva[] =>

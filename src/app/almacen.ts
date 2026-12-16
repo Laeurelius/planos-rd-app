@@ -23,7 +23,10 @@ export interface Almacen {
 const PROYECTOS = 'proyectos';
 
 /** Los DIN de antes de elegir plantilla: la de 4 verticales si no caben en la de 2. */
-const completarDin = (d: Din): Din => ({ ...d, modelo: (d as Partial<Din>).modelo ?? (d.verticales.length > 2 ? 4 : 2) });
+const completarDin = (d: Din): Din => {
+  const viejo: Partial<Din> = d;
+  return { ...d, modelo: viejo.modelo ?? (d.verticales.length > 2 ? 4 : 2), textos: viejo.textos ?? [] };
+};
 
 /** Los tramos de antes no tenían bobina ni tirada. */
 const completarTramo = (t: Tramo): Tramo => ({ ...t, bobina: (t as Partial<Tramo>).bobina ?? '', tirada: (t as Partial<Tramo>).tirada ?? null });
@@ -35,6 +38,7 @@ const completar = (p: Proyecto): Proyecto => {
     ...p,
     medidas: viejo.medidas ?? [],
     mallas: viejo.mallas ?? {},
+    tiposTirada: viejo.tiposTirada ?? {},
     tramos: p.tramos.map(completarTramo),
     dins: p.dins.map(completarDin),
   };

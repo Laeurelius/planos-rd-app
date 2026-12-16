@@ -74,7 +74,7 @@ const CambioBobina = ({ enviar }: Pick<PropsPestana, 'enviar'>): JSX.Element => 
 /** Chat de medidas: se escriben como en el grupo de WhatsApp y la app las junta en tiradas. */
 export const Medidas = ({ proyecto, enviar }: PropsPestana): JSX.Element => {
   const { medidas } = proyecto;
-  const agrupado = agrupar(medidas.flatMap((m) => piezas(m.texto)), proyecto.mallas);
+  const agrupado = agrupar(medidas.flatMap((m) => piezas(m.texto)), proyecto.mallas, proyecto.tiposTirada);
   return (
     <>
       <section class="chat" role="log" aria-label="Mensajes de medidas">

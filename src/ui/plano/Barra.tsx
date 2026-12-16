@@ -3,16 +3,29 @@ import { nombreTramo } from '../../dominio/calculos.js';
 import type { Marca, Tramo } from '../../dominio/tipos.js';
 import { Selector, Texto } from '../campos.js';
 import { elegirHerramienta, type EstadoPlano, type Herramienta } from './herramientas.js';
+import { Icono } from './iconos.js';
 
-const HERRAMIENTAS: readonly (readonly [Herramienta, string])[] = [
-  ['etiqueta', 'Etiqueta de tramo'],
-  ['nota', 'Nota'],
-  ['flecha', 'Flecha'],
-  ['recorrido', 'Recorrido nuevo (azul)'],
-  ['embridado', 'Embridado (naranja)'],
-  ['noViable', 'X roja (anulado)'],
-  ['mover', 'Mover'],
-  ['borrar', 'Borrar'],
+/** Nombre completo (el que se lee y se anuncia) y el corto que va bajo el icono. */
+const NOMBRES: Readonly<Record<Herramienta, readonly [string, string]>> = {
+  etiqueta: ['Etiqueta de tramo', 'Etiqueta'],
+  nota: ['Nota', 'Nota'],
+  flecha: ['Flecha', 'Flecha'],
+  recorrido: ['Recorrido nuevo (azul)', 'Recorrido'],
+  discontinuo: ['Línea discontinua (azul)', 'Discontinua'],
+  embridado: ['Embridado (naranja)', 'Embridado'],
+  noViable: ['X roja (anulado)', 'Anulado'],
+  cajaFachada: ['Caja de fachada Z24 (azul)', 'Z24'],
+  cajaEmpalme: ['Caja de empalme (naranja)', 'Empalme'],
+  cajaArqueta: ['CTO en arqueta (rosa)', 'CTO arqueta'],
+  mover: ['Mover', 'Mover'],
+  borrar: ['Borrar', 'Borrar'],
+};
+
+const GRUPOS: readonly (readonly [string, readonly Herramienta[]])[] = [
+  ['Textos', ['etiqueta', 'nota', 'flecha']],
+  ['Líneas', ['recorrido', 'discontinuo', 'embridado']],
+  ['Cajas y marcas', ['cajaFachada', 'cajaEmpalme', 'cajaArqueta', 'noViable']],
+  ['Editar', ['mover', 'borrar']],
 ];
 
 export interface PropsBarra {
@@ -28,6 +41,11 @@ const Pista = ({ texto }: { readonly texto: string }): JSX.Element => <p class="
 const enDosToques = (primero: string, segundo: string) =>
   function PistaDosToques({ estado }: PropsBarra): JSX.Element {
     return <Pista texto={estado.seleccion === null ? primero : segundo} />;
+  };
+
+const pistaCaja = (caja: string) =>
+  function PistaCaja(): JSX.Element {
+    return <Pista texto={`Toca donde se ha puesto de verdad ${caja}`} />;
   };
 
 const rotuloTramo = (t: Tramo, i: number, marcas: readonly Marca[]): string => {
@@ -72,7 +90,11 @@ const OPCIONES: Readonly<Record<Herramienta, (props: PropsBarra) => JSX.Element>
   flecha: enDosToques('Toca la etiqueta o la nota', 'Ahora toca a dónde apunta la flecha'),
   embridado: OpcionesEmbridado,
   recorrido: () => <Pista texto="Dibuja con el dedo el recorrido nuevo: la app lo deja recto" />,
+  discontinuo: () => <Pista texto="Dibuja con el dedo la línea discontinua: la app la deja recta" />,
   noViable: () => <Pista texto="Toca donde va la X de lo anulado" />,
+  cajaFachada: pistaCaja('la caja de fachada Z24'),
+  cajaEmpalme: pistaCaja('la caja de empalme'),
+  cajaArqueta: pistaCaja('la CTO en arqueta'),
   mover: enDosToques('Toca la marca que quieres mover', 'Ahora toca su nuevo sitio'),
   borrar: () => <Pista texto="Toca la marca que quieres borrar" />,
 };
@@ -83,20 +105,30 @@ export const Barra = (props: PropsBarra): JSX.Element => {
   return (
     <div class="barra">
       <div class="herramientas" role="toolbar" aria-label="Herramientas">
-        {HERRAMIENTAS.map(([h, rotulo]) => (
-          <button
-            key={h}
-            type="button"
-            aria-pressed={estado.herramienta === h}
-            onClick={() => {
-              cambiar(elegirHerramienta(estado, h));
-            }}
-          >
-            {rotulo}
-          </button>
+        {GRUPOS.map(([grupo, lista]) => (
+          <div key={grupo} class="grupo-herramientas" role="group" aria-label={grupo}>
+            {lista.map((h) => (
+              <button
+                key={h}
+                type="button"
+                class="herramienta"
+                aria-label={NOMBRES[h][0]}
+                aria-pressed={estado.herramienta === h}
+                onClick={() => {
+                  cambiar(elegirHerramienta(estado, h));
+                }}
+              >
+                <Icono herramienta={h} />
+                <span>{NOMBRES[h][1]}</span>
+              </button>
+            ))}
+          </div>
         ))}
       </div>
-      <Opciones {...props} />
+      <div class="opciones-herramienta">
+        <h3>{NOMBRES[estado.herramienta][0]}</h3>
+        <Opciones {...props} />
+      </div>
     </div>
   );
 };

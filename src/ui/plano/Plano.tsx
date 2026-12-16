@@ -11,7 +11,7 @@ import type { PropsPestana } from '../Datos.js';
 import { textoCapas, useEtiquetasAuto } from './auto.js';
 import { Barra } from './Barra.js';
 import { capasPlano } from './capas.js';
-import { ESTADO_INICIAL, terminarTrazo, tocar, tramoSinEtiqueta, trazar, type Resultado } from './herramientas.js';
+import { ESTADO_INICIAL, terminarTrazo, tocar, tramoSinEtiqueta, trazar, trazoDe, type Resultado } from './herramientas.js';
 import { Lienzo, type ImagenPlano } from './Lienzo.js';
 
 export type Renderizar = (bytes: Uint8Array) => Promise<ImagenPlano>;
@@ -101,7 +101,7 @@ const Edicion = ({ proyecto, enviar, medidor, imagen, capas: todas }: PropsPlano
         alTocar={(p) => {
           aplicar(tocar(estado, p, ctx));
         }}
-        dibujar={estado.herramienta === 'recorrido'}
+        dibujar={trazoDe(estado.herramienta)}
         alTrazar={(puntos, tolerancia) => {
           aplicar(trazar(estado, puntos, tolerancia, ctx));
         }}

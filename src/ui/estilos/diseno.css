@@ -100,8 +100,7 @@ textarea:focus {
 .tarjeta,
 .lista-pon .pon,
 .capas,
-.marco-plano,
-.vista-din {
+.marco-plano {
   border: 0;
   border-radius: var(--radio);
   background: white;

@@ -36,6 +36,7 @@ describe('fábricas', () => {
     const din = dinNuevo(base().ficha, { pon: 'MONTIJOA1.2', provincia: 'Badajoz' });
     expect(din).toMatchObject({ tipo: 'riser', pon: 'MONTIJOA1.2', municipio: 'Montijo', provincia: 'Badajoz', plantaCto: 0 });
     expect(din.verticales).toHaveLength(1);
+    expect(din.textos).toEqual([]);
   });
 
   it('una vertical nueva tiene la baja y la primera', () => {
@@ -126,5 +127,9 @@ describe('aplicar sobre listas con varios elementos', () => {
     p = aplicar(p, { tipo: 'vincularMalla', malla: '1155-975', tirada: 'A>B' });
     p = aplicar(p, { tipo: 'vincularMalla', malla: '90-80', tirada: 'B>C' });
     expect(p.mallas).toEqual({ '1155-975': 'A>B', '90-80': 'B>C' });
+    p = aplicar(p, { tipo: 'tipoTirada', tirada: 'A>B', metros: 'pos' });
+    p = aplicar(p, { tipo: 'tipoTirada', tirada: 'B>C', metros: 'fach' });
+    p = aplicar(p, { tipo: 'tipoTirada', tirada: 'B>C', metros: null });
+    expect(p.tiposTirada).toEqual({ 'A>B': 'pos' });
   });
 });

@@ -18,6 +18,7 @@ const tramos = [tramo({ id: 'a', fach: 10 }), tramo({ id: 'b', fach: 20 })];
 const etiquetaA: Marca = { tipo: 'etiqueta', id: 'et-a', tramoId: 'a', pos: { x: 100, y: 100 }, flecha: null };
 const nota: Marca = { tipo: 'nota', id: 'n1', texto: 'Hola', pos: { x: 300, y: 300 }, flecha: { x: 1, y: 1 } };
 const equis: Marca = { tipo: 'noViable', id: 'x1', pos: { x: 50, y: 400 } };
+const caja: Marca = { tipo: 'cajaFachada', id: 'z1', pos: { x: 200, y: 400 } };
 const brida: Marca = { tipo: 'embridado', id: 'e1', puntos: [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }] };
 
 const ctx = (marcas: readonly Marca[] = []): Contexto => ({ marcas, tramos, medidor: medidorFijo, nuevoId: () => 'nuevo' });
@@ -25,8 +26,9 @@ const idEn = (p: { x: number; y: number }, marcas: readonly Marca[]): string | u
 const con = (cambios: Partial<EstadoPlano>): EstadoPlano => ({ ...ESTADO_INICIAL, ...cambios });
 
 describe('marcaEn', () => {
-  const marcas = [brida, etiquetaA, nota, equis];
-  it('encuentra cajas, equis y tramos embridados', () => {
+  const marcas = [brida, etiquetaA, nota, equis, caja];
+  it('encuentra cajas, equis, cajas de fachada y tramos embridados', () => {
+    expect(idEn({ x: 205, y: 396 }, marcas)).toBe('z1');
     expect(idEn({ x: 102, y: 105 }, marcas)).toBe('et-a');
     expect(idEn({ x: 98, y: 118 }, marcas)).toBe('et-a');
     expect(idEn({ x: 305, y: 305 }, marcas)).toBe('n1');
@@ -98,6 +100,23 @@ describe('tocar', () => {
     ]);
   });
 
+  it('cajaFachada: pone el cuadrado azul donde se toca, y se puede mover y borrar', () => {
+    expect(tocar(con({ herramienta: 'cajaFachada' }), p, ctx()).acciones).toEqual([
+      { tipo: 'marca', marca: { tipo: 'cajaFachada', id: 'nuevo', pos: p } },
+    ]);
+    const elegir = tocar(con({ herramienta: 'mover' }), caja.pos, ctx([caja]));
+    expect(tocar(elegir.estado, p, ctx([caja])).acciones).toEqual([{ tipo: 'marca', marca: { ...caja, pos: p } }]);
+    expect(tocar(con({ herramienta: 'borrar' }), caja.pos, ctx([caja])).acciones).toEqual([{ tipo: 'quitarMarca', id: 'z1' }]);
+  });
+
+  it('cajaEmpalme y cajaArqueta: ponen la caja naranja o la rosa, que también se mueven', () => {
+    for (const tipo of ['cajaEmpalme', 'cajaArqueta'] as const) {
+      expect(tocar(con({ herramienta: tipo }), p, ctx()).acciones).toEqual([{ tipo: 'marca', marca: { tipo, id: 'nuevo', pos: p } }]);
+      const otra: Marca = { tipo, id: 'o', pos: { x: 10, y: 10 } };
+      expect(tocar(con({ herramienta: 'mover' }), { x: 12, y: 8 }, ctx([otra])).estado.seleccion).toBe('o');
+    }
+  });
+
   it('embridado: va sumando puntos y al terminar crea el tramo naranja', () => {
     const uno = tocar(con({ herramienta: 'embridado' }), { x: 1, y: 1 }, ctx());
     const dos = tocar(uno.estado, { x: 9, y: 9 }, ctx());
@@ -151,6 +170,16 @@ describe('recorrido nuevo', () => {
     expect(r.acciones).toEqual([
       { tipo: 'marca', marca: { tipo: 'recorrido', id: 'nuevo', puntos: [{ x: 0, y: 0 }, { x: 80, y: 0 }, { x: 80, y: 50 }] } },
     ]);
+  });
+
+  it('con la línea discontinua también se dibuja a dedo, y se puede borrar', () => {
+    const mano = [{ x: 0, y: 0 }, { x: 40, y: 1 }, { x: 80, y: 2 }];
+    expect(trazar(con({ herramienta: 'discontinuo' }), mano, 3, ctx()).acciones).toEqual([
+      { tipo: 'marca', marca: { tipo: 'discontinuo', id: 'nuevo', puntos: [{ x: 0, y: 0 }, { x: 80, y: 0 }] } },
+    ]);
+    const linea: Marca = { tipo: 'discontinuo', id: 'd1', puntos: [{ x: 0, y: 200 }, { x: 100, y: 200 }] };
+    expect(tocar(con({ herramienta: 'discontinuo' }), { x: 1, y: 1 }, ctx()).acciones).toEqual([]);
+    expect(tocar(con({ herramienta: 'borrar' }), { x: 50, y: 203 }, ctx([linea])).acciones).toEqual([{ tipo: 'quitarMarca', id: 'd1' }]);
   });
 
   it('un toque sin arrastrar o con otra herramienta no dibuja nada', () => {

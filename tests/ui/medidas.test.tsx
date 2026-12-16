@@ -99,7 +99,21 @@ describe('Medidas', () => {
     expect(screen.getByText('El T1 tiene otros metros, malla o bobina que el chat')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Actualizar T1 con el chat' }));
     expect(llamadas(enviar)).toEqual([
-      { tipo: 'tramo', id: 't1', cambios: { can: 50, fach: 0, int: 60, malla: { metros: 180, codigo: 'B' }, bobina: '', tirada: 'NUEVA 1>01E4991' } },
+      { tipo: 'tramo', id: 't1', cambios: { can: 50, fach: 0, int: 60, pos: 0, malla: { metros: 180, codigo: 'B' }, bobina: '', tirada: 'NUEVA 1>01E4991' } },
+    ]);
+  });
+
+  it('marca de qué tipo son los metros de cada tirada antes de pasarla', () => {
+    const enviar = enviarFalso();
+    render(<Medidas proyecto={proyecto({ medidas: MENSAJES, tiposTirada: { 'NUEVA 2>01E4991': 'pos' } })} enviar={enviar} />);
+    expect(screen.getByText('282 m · POS 282')).toBeTruthy();
+    const tipos = screen.getAllByLabelText<HTMLSelectElement>('Tipo de metros');
+    expect(tipos.map((s) => s.value)).toEqual(['', 'pos']);
+    fireEvent.change(enesimo(tipos, 0), { target: { value: 'fach' } });
+    fireEvent.change(enesimo(tipos, 1), { target: { value: '' } });
+    expect(llamadas(enviar)).toEqual([
+      { tipo: 'tipoTirada', tirada: 'NUEVA 1>01E4991', metros: 'fach' },
+      { tipo: 'tipoTirada', tirada: 'NUEVA 2>01E4991', metros: null },
     ]);
   });
 

@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import type { Color, Primitiva } from '../pdf/primitivas.js';
+import { trazos, type Color, type Primitiva } from '../pdf/primitivas.js';
 
 export const colorCss = (c: Color | null): string =>
   c === null ? 'none' : `rgb(${c.map((v) => String(Math.round(v * 255))).join(' ')})`;
@@ -29,7 +29,7 @@ const PINTORES: { readonly [T in Primitiva['tipo']]: Pintor<T> } = {
       y2={p.y2}
       stroke={colorCss(p.color)}
       stroke-width={p.grosor}
-      {...(p.discontinua ? { 'stroke-dasharray': '3 2' } : {})}
+      {...(p.discontinua ? { 'stroke-dasharray': trazos(p.grosor).join(' ') } : {})}
     />
   ),
   rect: (p, clave) => (

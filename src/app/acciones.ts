@@ -1,5 +1,6 @@
 import type { Cto, Ficha, Marca, Tramo } from '../dominio/tipos.js';
 import type { Din } from '../din/tipos.js';
+import type { TipoMetros, TiposTirada } from '../medidas/tiradas.js';
 import { renombrar } from './renombrar.js';
 import { dinNuevo, tramoNuevo, type Mensaje, type Proyecto, type ReferenciaPlano } from './proyecto.js';
 
@@ -22,6 +23,7 @@ export type Accion =
   | { readonly tipo: 'quitarMensaje'; readonly id: string }
   | { readonly tipo: 'anadirTramos'; readonly tramos: readonly Tramo[] }
   | { readonly tipo: 'vincularMalla'; readonly malla: string; readonly tirada: string }
+  | { readonly tipo: 'tipoTirada'; readonly tirada: string; readonly metros: TipoMetros | null }
   | { readonly tipo: 'renombrarCto'; readonly de: string; readonly a: string };
 
 interface ConId {
@@ -45,6 +47,10 @@ const mover = <T extends ConId>(lista: readonly T[], id: string, paso: number): 
   const sin = lista.filter((_, i) => i !== desde);
   return [...sin.slice(0, hasta), elemento, ...sin.slice(hasta)];
 };
+
+/** Marca el tipo de una tirada, o lo quita (vuelve a repartirse por ict y tsf). */
+const conTipoTirada = (tipos: TiposTirada, tirada: string, metros: TipoMetros | null): TiposTirada =>
+  metros === null ? Object.fromEntries(Object.entries(tipos).filter(([clave]) => clave !== tirada)) : { ...tipos, [tirada]: metros };
 
 type Manejador<A extends Accion['tipo']> = (p: Proyecto, a: Extract<Accion, { tipo: A }>) => Proyecto;
 
@@ -71,6 +77,7 @@ const MANEJADORES: { readonly [A in Accion['tipo']]: Manejador<A> } = {
   quitarMensaje: (p, a) => ({ ...p, medidas: quitarPorId(p.medidas, a.id) }),
   anadirTramos: (p, a) => ({ ...p, tramos: [...p.tramos, ...a.tramos] }),
   vincularMalla: (p, a) => ({ ...p, mallas: { ...p.mallas, [a.malla]: a.tirada } }),
+  tipoTirada: (p, a) => ({ ...p, tiposTirada: conTipoTirada(p.tiposTirada, a.tirada, a.metros) }),
   renombrarCto: (p, a) => renombrar(p, a.de, a.a),
 };
 

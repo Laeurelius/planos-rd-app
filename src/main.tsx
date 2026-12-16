@@ -17,6 +17,7 @@ import './ui/estilos/pantallas.css';
 import './ui/estilos/medidas.css';
 import './ui/estilos/diseno.css';
 import './ui/estilos/retoques.css';
+import './ui/estilos/editor.css';
 
 const OTRA_VENTANA =
   'Hay otra ventana de la app abierta con la versión anterior y no deja actualizar los datos. ' +

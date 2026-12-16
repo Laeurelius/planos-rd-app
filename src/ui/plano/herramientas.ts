@@ -1,10 +1,10 @@
 import type { Accion } from '../../app/acciones.js';
-import { cajaDeMarca } from '../../asbuilt/marcas.js';
-import type { Marca, Punto, Tramo } from '../../dominio/tipos.js';
+import { cajaDeMarca, esCajaPlano } from '../../asbuilt/marcas.js';
+import type { Marca, Punto, TipoCajaPlano, Tramo } from '../../dominio/tipos.js';
 import { distanciaSegmento, enderezar } from '../../dominio/trazos.js';
 import type { Medidor } from '../../pdf/primitivas.js';
 
-export type Herramienta = 'etiqueta' | 'nota' | 'flecha' | 'embridado' | 'recorrido' | 'noViable' | 'mover' | 'borrar';
+export type Herramienta = 'etiqueta' | 'nota' | 'flecha' | 'embridado' | 'recorrido' | 'discontinuo' | 'noViable' | TipoCajaPlano | 'mover' | 'borrar';
 
 export interface EstadoPlano {
   readonly herramienta: Herramienta;
@@ -50,16 +50,18 @@ const cercaDeCaja = (p: Punto, marca: Marca, ctx: Contexto): boolean => {
   );
 };
 
+type MarcaTrazo = Extract<Marca, { tipo: 'embridado' | 'recorrido' | 'discontinuo' }>;
+type MarcaDePunto = Extract<Marca, { tipo: 'noViable' | TipoCajaPlano }>;
+
+/** Las líneas (embridado, recorrido) no se mueven: se borran y se vuelven a dibujar. */
+const esTrazo = (m: Marca): m is MarcaTrazo => 'puntos' in m;
+
+/** La X roja y las cajas son un punto del plano. */
+export const deUnPunto = (m: Marca): m is MarcaDePunto => m.tipo === 'noViable' || esCajaPlano(m);
+
 const cerca = (p: Punto, marca: Marca, ctx: Contexto): boolean => {
-  switch (marca.tipo) {
-    case 'noViable':
-      return Math.abs(p.x - marca.pos.x) <= RADIO_X && Math.abs(p.y - marca.pos.y) <= RADIO_X;
-    case 'embridado':
-    case 'recorrido':
-      return cercaDeTrazo(p, marca.puntos);
-    default:
-      return cercaDeCaja(p, marca, ctx);
-  }
+  if (deUnPunto(marca)) return Math.abs(p.x - marca.pos.x) <= RADIO_X && Math.abs(p.y - marca.pos.y) <= RADIO_X;
+  return esTrazo(marca) ? cercaDeTrazo(p, marca.puntos) : cercaDeCaja(p, marca, ctx);
 };
 
 /** La marca bajo el dedo (la de encima si se solapan). */
@@ -119,11 +121,6 @@ const conCaja = (m: Marca): boolean => m.tipo === 'etiqueta' || m.tipo === 'nota
 
 const ponerFlecha = enDosToques(conCaja, (m, flecha) => (conCaja(m) ? { ...m, flecha } : null));
 
-type MarcaTrazo = Extract<Marca, { tipo: 'embridado' | 'recorrido' }>;
-
-/** Las líneas (embridado, recorrido) no se mueven: se borran y se vuelven a dibujar. */
-const esTrazo = (m: Marca): m is MarcaTrazo => m.tipo === 'embridado' || m.tipo === 'recorrido';
-
 const mover = enDosToques(
   (m) => !esTrazo(m),
   (m, pos) => (esTrazo(m) ? null : { ...m, pos }),
@@ -136,13 +133,22 @@ const borrar = (estado: EstadoPlano, p: Punto, ctx: Contexto): Resultado => {
 
 type Manejador = (estado: EstadoPlano, p: Punto, ctx: Contexto) => Resultado;
 
+const ponerCaja =
+  (tipo: TipoCajaPlano): Manejador =>
+  (estado, pos, ctx) =>
+    poner(estado, { tipo, id: ctx.nuevoId(), pos });
+
 const MANEJADORES: Readonly<Record<Herramienta, Manejador>> = {
   etiqueta: ponerEtiqueta,
   nota: ponerNota,
   flecha: ponerFlecha,
   embridado: (estado, p) => nada({ ...estado, trazo: [...estado.trazo, p] }),
   recorrido: nada,
+  discontinuo: nada,
   noViable: (estado, pos, ctx) => poner(estado, { tipo: 'noViable', id: ctx.nuevoId(), pos }),
+  cajaFachada: ponerCaja('cajaFachada'),
+  cajaEmpalme: ponerCaja('cajaEmpalme'),
+  cajaArqueta: ponerCaja('cajaArqueta'),
   mover,
   borrar,
 };
@@ -159,8 +165,14 @@ export const terminarTrazo = (estado: EstadoPlano, nuevoId: () => string): Resul
     : poner(limpio, { tipo: 'embridado', id: nuevoId(), puntos: estado.trazo });
 };
 
-/** Recorrido nuevo dibujado a dedo: la app lo endereza (tolerancia en puntos del PDF). */
+/** Herramientas que dibujan a dedo, y si la línea es continua o discontinua. */
+export const trazoDe = (h: Herramienta): 'continuo' | 'discontinuo' | null =>
+  h === 'recorrido' ? 'continuo' : h === 'discontinuo' ? 'discontinuo' : null;
+
+/** Recorrido nuevo o línea discontinua dibujados a dedo: la app los endereza (tolerancia en puntos del PDF). */
 export const trazar = (estado: EstadoPlano, puntos: readonly Punto[], tolerancia: number, ctx: Contexto): Resultado => {
-  const rectas = estado.herramienta === 'recorrido' ? enderezar(puntos, tolerancia) : [];
-  return rectas.length === 0 ? nada(estado) : poner(estado, { tipo: 'recorrido', id: ctx.nuevoId(), puntos: rectas });
+  const h = estado.herramienta;
+  const rectas = trazoDe(h) === null ? [] : enderezar(puntos, tolerancia);
+  const tipo = h === 'discontinuo' ? 'discontinuo' : 'recorrido';
+  return rectas.length === 0 ? nada(estado) : poner(estado, { tipo, id: ctx.nuevoId(), puntos: rectas });
 };

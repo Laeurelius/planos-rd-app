@@ -88,6 +88,21 @@ describe('agrupar', () => {
     expect(suelta.mallas).toEqual([{ clave: '1155-975', metros: 180, tirada: null }]);
   });
 
+  it('se puede decir de qué tipo son todos los metros de una tirada (fachada, canalizado, interior o aéreo)', () => {
+    const texto = '500 punta en a\n460 tsf\n400 punta en b\n400 punta en b\n300 punta en c';
+    const auto = agrupar(piezas(texto)).tiradas;
+    expect(auto.map((t) => [t.tipo, t.can, t.fach, t.int, t.pos])).toEqual([
+      [null, 60, 40, 0, 0],
+      [null, 100, 0, 0, 0],
+    ]);
+    const marcadas = agrupar(piezas(texto), {}, { 'A>B': 'fach', 'B>C': 'pos', 'X>Y': 'int' }).tiradas;
+    expect(marcadas.map((t) => [t.tipo, t.can, t.fach, t.int, t.pos])).toEqual([
+      ['fach', 0, 100, 0, 0],
+      ['pos', 0, 0, 0, 100],
+    ]);
+    expect(agrupar(piezas(texto), {}, { 'B>C': 'pos' }).bobinas).toEqual([{ bobina: null, metros: 200 }]);
+  });
+
   it('una malla sin ninguna tirada se avisa', () => {
     expect(de('1155-975 malla').avisos).toEqual(['La malla 1155-975 no tiene tirada de cable']);
   });

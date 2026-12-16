@@ -1,16 +1,14 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { dibujarAlzado } from '../../din/alzado.js';
 import { modulosNecesarios, nombreArchivoDin, numerarCds, uuiiDin } from '../../din/calculos.js';
-import { HOJA, type BytesPlantilla, type ModeloDin } from '../../din/plantillas.js';
-import { rellenarHoja } from '../../din/relleno.js';
+import type { BytesPlantilla, ModeloDin } from '../../din/plantillas.js';
 import type { CapasMunicipio } from '../../capas/tipos.js';
 import type { Din } from '../../din/tipos.js';
 import type { Medidor } from '../../pdf/primitivas.js';
 import type { PropsPestana } from '../Datos.js';
 import type { Renderizar } from '../plano/Plano.js';
-import { PrimitivasSvg } from '../Svg.js';
 import { DinEditor } from './DinEditor.js';
+import { EditorHoja } from './EditorHoja.js';
 
 const PROVINCIA = 'Badajoz';
 
@@ -45,22 +43,14 @@ const useFondo = (modelo: ModeloDin, plantillaDin: BytesPlantilla, renderizar: R
   return fondo?.modelo === modelo ? fondo.url : null;
 };
 
-interface PropsVista {
+interface PropsHoja extends Servicios {
   readonly din: Din;
+  readonly enviar: PropsPestana['enviar'];
   readonly medidor: Medidor;
-  readonly fondo: string | null;
 }
 
-const Vista = ({ din, medidor, fondo }: PropsVista): JSX.Element => (
-  <svg class="vista-din" viewBox={`0 0 ${String(HOJA.ancho)} ${String(HOJA.alto)}`} role="img" aria-label="Vista previa del DIN">
-    <rect x={0} y={0} width={HOJA.ancho} height={HOJA.alto} fill="white" />
-    {fondo !== null && <image href={fondo} x={0} y={0} width={HOJA.ancho} height={HOJA.alto} />}
-    <PrimitivasSvg prims={[...rellenarHoja(din, medidor), ...dibujarAlzado(din, medidor)]} />
-  </svg>
-);
-
-const VistaPrevia = ({ din, medidor, plantillaDin, renderizar }: Omit<PropsVista, 'fondo'> & Servicios): JSX.Element => (
-  <Vista din={din} medidor={medidor} fondo={useFondo(din.modelo, plantillaDin, renderizar)} />
+const Hoja = ({ din, plantillaDin, renderizar, ...resto }: PropsHoja): JSX.Element => (
+  <EditorHoja din={din} fondo={useFondo(din.modelo, plantillaDin, renderizar)} {...resto} />
 );
 
 interface Servicios {
@@ -82,7 +72,14 @@ export const Dins = ({ proyecto, enviar, medidor, capas, ...servicios }: PropsDi
       <h2>DIN de los edificios</h2>
       <div class="lista-din">
         {dins.map((d) => (
-          <button key={d.id} type="button" aria-pressed={d === actual} onClick={() => { setElegido(d.id); }}>
+          <button
+            key={d.id}
+            type="button"
+            aria-pressed={d === actual}
+            onClick={() => {
+              setElegido(d.id);
+            }}
+          >
             {nombreArchivoDin(d)}
           </button>
         ))}
@@ -99,8 +96,11 @@ export const Dins = ({ proyecto, enviar, medidor, capas, ...servicios }: PropsDi
       {actual !== undefined && (
         <>
           <p class="resumen">{resumen(actual)}</p>
-          <DinEditor din={actual} enviar={enviar} capas={capas} />
-          <VistaPrevia din={actual} medidor={medidor} {...servicios} />
+          <Hoja key={actual.id} din={actual} enviar={enviar} medidor={medidor} {...servicios} />
+          <details class="datos-din">
+            <summary>Datos del edificio (relleno automático)</summary>
+            <DinEditor din={actual} enviar={enviar} capas={capas} />
+          </details>
         </>
       )}
     </section>

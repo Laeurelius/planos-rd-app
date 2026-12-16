@@ -64,21 +64,23 @@ describe('almacén del dispositivo', () => {
 
   it('los PON guardados antes del chat de medidas salen con el chat vacío', async () => {
     const almacen = await abrir();
-    const { medidas: _sin, mallas: _tampoco, ...viejo } = proyectoNuevo('v', new Date(1000));
+    const { medidas: _sin, mallas: _tampoco, tiposTirada: _ni, ...viejo } = proyectoNuevo('v', new Date(1000));
     const { bobina: _b, tirada: _t, ...tramoViejo } = tramo({ id: 't' });
     await almacen.guardar({ ...viejo, tramos: [tramoViejo] } as unknown as Proyecto);
     const [leido] = await almacen.listar();
     expect(leido?.medidas).toEqual([]);
     expect(leido?.mallas).toEqual({});
+    expect(leido?.tiposTirada).toEqual({});
     expect(leido?.tramos).toEqual([tramo({ id: 't' })]);
   });
 
   it('los DIN guardados antes de elegir plantilla usan la de 2 verticales, o la de 4 si tienen más Risers', async () => {
     const almacen = await abrir();
-    const { modelo: _sin, ...viejo } = din114680();
+    const { modelo: _sin, textos: _tampoco, ...viejo } = din114680();
     const cuatro = { ...viejo, id: 'e', verticales: [...viejo.verticales, ...viejo.verticales] };
     await almacen.guardar({ ...proyectoNuevo('v', new Date(1000)), dins: [viejo, cuatro] as unknown as Din[] });
     expect((await almacen.listar())[0]?.dins.map((d) => d.modelo)).toEqual([2, 4]);
+    expect((await almacen.listar())[0]?.dins.map((d) => d.textos)).toEqual([[], []]);
   });
 
   it('guarda el diario de trabajo, lo cambia, lo lista por fecha y lo borra', async () => {

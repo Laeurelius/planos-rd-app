@@ -11,6 +11,10 @@ export interface Tirada {
   readonly can: number;
   readonly fach: number;
   readonly int: number;
+  /** Aéreo (de poste a poste): solo si la brigada lo marca, el chat no lo distingue. */
+  readonly pos: number;
+  /** Tipo marcado a mano para todos los metros; null = según los puntos de paso (ict, tsf). */
+  readonly tipo: TipoMetros | null;
   readonly bobina: string | null;
   readonly mallas: readonly LecturaMalla[];
 }
@@ -22,6 +26,11 @@ export interface Bobina {
   readonly bobina: string | null;
   readonly metros: number;
 }
+
+export type TipoMetros = 'can' | 'fach' | 'int' | 'pos';
+
+/** Tirada (por su clave) cuyos metros son todos de un tipo, marcado a mano en Medidas. */
+export type TiposTirada = Readonly<Partial<Record<string, TipoMetros>>>;
 
 /** Malla del chat ("1155-975") vinculada a mano a una tirada por su clave. */
 export type Vinculos = Readonly<Record<string, string>>;
@@ -84,6 +93,8 @@ const cerrar = (e: Estado, { origen, lecturas }: Abierta, fin: Lectura, destino:
     destino,
     lecturas,
     ...repartir(lecturas),
+    pos: 0,
+    tipo: null,
     bobina: e.bobina,
     mallas: e.sueltas,
   };
@@ -156,7 +167,13 @@ const repartirMallas = (tiradas: readonly Tirada[], sueltas: readonly LecturaMal
   ];
 };
 
-const metros = (t: Tirada): number => t.can + t.fach + t.int;
+const metros = (t: Tirada): number => t.can + t.fach + t.int + t.pos;
+
+/** Si la brigada ha marcado el tipo de la tirada, todos sus metros van a ese tipo. */
+const conTipo = (t: Tirada, tipos: TiposTirada): Tirada => {
+  const tipo = tipos[t.clave];
+  return tipo === undefined ? t : { ...t, can: 0, fach: 0, int: 0, pos: 0, [tipo]: metros(t), tipo };
+};
 
 const porBobina = (tiradas: readonly Tirada[]): Bobina[] =>
   tiradas.reduce<Bobina[]>((suma, t) => {
@@ -166,9 +183,9 @@ const porBobina = (tiradas: readonly Tirada[]): Bobina[] =>
   }, []);
 
 /** Junta las lecturas en tiradas de punta a punta, en el orden en que se escribieron. */
-export const agrupar = (lista: readonly Pieza[], vinculos: Vinculos = {}): Agrupado => {
+export const agrupar = (lista: readonly Pieza[], vinculos: Vinculos = {}, tipos: TiposTirada = {}): Agrupado => {
   const e = lista.reduce(paso, INICIAL);
-  const conClave = conClaves(e.tiradas);
+  const conClave = conClaves(e.tiradas).map((t) => conTipo(t, tipos));
   const repartidas = repartirMallas(conClave, e.sueltas, vinculos);
   const tiradas = conClave.map((t) => ({ ...t, mallas: repartidas.filter((r) => r.tirada === t.clave).map((r) => r.malla) }));
   const mallas = repartidas.map(({ malla, tirada }) => ({ clave: claveMalla(malla), metros: Math.abs(malla.desde - malla.hasta), tirada }));

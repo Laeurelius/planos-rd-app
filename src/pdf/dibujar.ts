@@ -8,7 +8,7 @@ import {
   type PDFFont,
   type PDFPage,
 } from 'pdf-lib';
-import type { Color, Medidor, Primitiva } from './primitivas.js';
+import { trazos, type Color, type Medidor, type Primitiva } from './primitivas.js';
 
 export interface Fuentes {
   readonly normal: PDFFont;
@@ -68,7 +68,7 @@ const pintarLinea: Pintor<'linea'> = (p, pagina, _fuentes, alto) => {
     end: { x: p.x2, y: alto - p.y2 },
     thickness: p.grosor,
     color: color(p.color),
-    ...(p.discontinua ? { dashArray: [3, 2] } : {}),
+    ...(p.discontinua ? { dashArray: trazos(p.grosor) } : {}),
   });
 };
 

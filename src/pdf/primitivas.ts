@@ -11,6 +11,10 @@ export const AZUL_DIGI: Color = [0.0, 0.45, 0.75];
 export const GRIS: Color = [0.45, 0.45, 0.45];
 /** Recorrido nuevo de la brigada: azul fuerte, bien distinto del azul del plano. */
 export const AZUL_RECORRIDO: Color = [0, 0.3, 1];
+export const AZUL_OSCURO: Color = [0, 0.15, 0.5];
+export const NARANJA_OSCURO: Color = [0.6, 0.3, 0];
+export const ROSA: Color = [1, 0.45, 0.75];
+export const ROSA_OSCURO: Color = [0.6, 0.1, 0.4];
 
 /**
  * Lo que se dibuja en un PDF. Coordenadas en puntos con el origen arriba a la izquierda
@@ -46,6 +50,12 @@ export type Primitiva =
       readonly borde: Color | null;
       readonly grosor: number;
     };
+
+/** Largo del trazo y del hueco de una línea discontinua: más largos cuanto más gruesa. */
+export const trazos = (grosor: number): [number, number] => [
+  Math.max(3, Math.round(grosor * 24) / 10),
+  Math.max(2, Math.round(grosor * 16) / 10),
+];
 
 /** Ancho de un texto con un tamaño de letra dado (lo da la fuente del PDF). */
 export type Medidor = (texto: string, tam: number, negrita: boolean) => number;

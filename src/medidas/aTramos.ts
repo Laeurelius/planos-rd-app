@@ -1,7 +1,7 @@
 import type { Tramo } from '../dominio/tipos.js';
 import { metrosMalla, type Tirada } from './tiradas.js';
 
-const total = (t: Tirada): number => t.can + t.fach + t.int;
+const total = (t: Tirada): number => t.can + t.fach + t.int + t.pos;
 const totalTramo = (t: Tramo): number => t.can + t.fach + t.int + t.pos;
 
 /** La malla de la tirada en un solo dato; el código B es el más habitual y se cambia en Tramos. */
@@ -17,7 +17,7 @@ export const aTramo = (t: Tirada, id: string): Tramo => ({
   can: t.can,
   fach: t.fach,
   int: t.int,
-  pos: 0,
+  pos: t.pos,
   malla: mallaDe(t),
   embridado: false,
   bobina: t.bobina ?? '',
@@ -32,11 +32,12 @@ const mismoViejo = (t: Tirada, x: Tramo): boolean =>
 export const tramoDe = (t: Tirada, tramos: readonly Tramo[]): Tramo | undefined =>
   tramos.find((x) => x.tirada === t.clave) ?? tramos.find((x) => mismoViejo(t, x));
 
-/** Lo que hay que cambiar en el tramo para que tenga lo del chat (sin tocar postes ni embridado). */
+/** Lo que hay que cambiar en el tramo para que tenga lo del chat (sin tocar el embridado). */
 export const cambiosDeTirada = (t: Tirada, tramo: Tramo): Partial<Tramo> => ({
   can: t.can,
   fach: t.fach,
   int: t.int,
+  pos: t.pos,
   malla: mallaDe(t, tramo.malla),
   bobina: t.bobina ?? '',
   tirada: t.clave,
@@ -45,6 +46,6 @@ export const cambiosDeTirada = (t: Tirada, tramo: Tramo): Partial<Tramo> => ({
 /** El tramo ya tiene los metros, la malla y la bobina del chat. */
 export const alDia = (t: Tirada, tramo: Tramo): boolean => {
   const debe = cambiosDeTirada(t, tramo);
-  const campos = ['can', 'fach', 'int', 'bobina'] as const;
+  const campos = ['can', 'fach', 'int', 'pos', 'bobina'] as const;
   return campos.every((c) => tramo[c] === debe[c]) && (tramo.malla?.metros ?? 0) === metrosMalla(t);
 };

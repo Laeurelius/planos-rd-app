@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cajaDeMarca, marcasAPrimitivas } from '../../src/asbuilt/marcas.js';
 import type { Marca } from '../../src/dominio/tipos.js';
-import { AZUL_RECORRIDO, NARANJA } from '../../src/pdf/primitivas.js';
+import { AZUL_OSCURO, AZUL_RECORRIDO, NARANJA, ROSA } from '../../src/pdf/primitivas.js';
 import { tramo } from '../dominio/fabricas.js';
 import { medidorFijo } from '../pdf/medidor.js';
 
@@ -51,9 +51,35 @@ describe('marcasAPrimitivas', () => {
   });
 });
 
+describe('caja de fachada Z24', () => {
+  it('se pinta como un cuadrado azul centrado donde se tocó', () => {
+    const marca: Marca = { tipo: 'cajaFachada', id: 'z', pos: { x: 50, y: 50 } };
+    expect(marcasAPrimitivas([marca], tramos, medidorFijo)).toEqual([
+      { tipo: 'rect', x: 45, y: 45, ancho: 10, alto: 10, relleno: AZUL_RECORRIDO, borde: AZUL_OSCURO, grosor: 1 },
+    ]);
+    expect(cajaDeMarca(marca, tramos, medidorFijo)).toBeNull();
+  });
+
+  it('la caja de empalme es naranja y la CTO en arqueta, rosa', () => {
+    const relleno = (tipo: 'cajaEmpalme' | 'cajaArqueta'): unknown =>
+      marcasAPrimitivas([{ tipo, id: 'c', pos: { x: 50, y: 50 } }], tramos, medidorFijo)[0];
+    expect(relleno('cajaEmpalme')).toMatchObject({ tipo: 'rect', x: 45, y: 45, relleno: NARANJA });
+    expect(relleno('cajaArqueta')).toMatchObject({ tipo: 'rect', x: 45, y: 45, relleno: ROSA });
+  });
+});
+
 describe('cajaDeMarca', () => {
   it('no tiene caja para el embridado ni la X', () => {
     expect(cajaDeMarca({ tipo: 'noViable', id: 'x', pos: { x: 0, y: 0 } }, tramos, medidorFijo)).toBeNull();
+  });
+});
+
+describe('línea discontinua azul', () => {
+  it('se pinta con trazos azules discontinuos', () => {
+    const marca: Marca = { tipo: 'discontinuo', id: 'd', puntos: [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 40 }] };
+    const prims = marcasAPrimitivas([marca], [], medidorFijo);
+    expect(prims).toHaveLength(2);
+    expect(prims[0]).toMatchObject({ tipo: 'linea', color: AZUL_RECORRIDO, discontinua: true });
   });
 });
 
