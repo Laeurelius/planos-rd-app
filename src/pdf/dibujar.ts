@@ -84,7 +84,23 @@ const pintarRect: Pintor<'rect'> = (p, pagina, _fuentes, alto) => {
   });
 };
 
-const PINTORES: { readonly [T in Primitiva['tipo']]: Pintor<T> } = { texto: pintarTexto, linea: pintarLinea, rect: pintarRect };
+const pintarCirculo: Pintor<'circulo'> = (p, pagina, _fuentes, alto) => {
+  pagina.drawCircle({
+    x: p.x,
+    y: alto - p.y,
+    size: p.radio,
+    borderWidth: p.borde === null ? 0 : p.grosor,
+    ...(p.relleno === null ? {} : { color: color(p.relleno) }),
+    ...(p.borde === null ? {} : { borderColor: color(p.borde) }),
+  });
+};
+
+const PINTORES: { readonly [T in Primitiva['tipo']]: Pintor<T> } = {
+  texto: pintarTexto,
+  linea: pintarLinea,
+  rect: pintarRect,
+  circulo: pintarCirculo,
+};
 
 const pintar = (pagina: PDFPage, prims: readonly Primitiva[], fuentes: Fuentes, alto: number): void => {
   prims.forEach((p) => {

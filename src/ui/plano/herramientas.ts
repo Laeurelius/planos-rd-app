@@ -4,7 +4,7 @@ import type { Marca, Punto, TipoCajaPlano, Tramo } from '../../dominio/tipos.js'
 import { distanciaSegmento, enderezar } from '../../dominio/trazos.js';
 import type { Medidor } from '../../pdf/primitivas.js';
 
-export type Herramienta = 'etiqueta' | 'nota' | 'flecha' | 'embridado' | 'recorrido' | 'discontinuo' | 'noViable' | TipoCajaPlano | 'mover' | 'borrar';
+export type Herramienta = 'etiqueta' | 'nota' | 'flecha' | 'embridado' | 'recorrido' | 'discontinuo' | 'noViable' | 'salidaLateral' | TipoCajaPlano | 'mover' | 'borrar';
 
 export interface EstadoPlano {
   readonly herramienta: Herramienta;
@@ -51,13 +51,13 @@ const cercaDeCaja = (p: Punto, marca: Marca, ctx: Contexto): boolean => {
 };
 
 type MarcaTrazo = Extract<Marca, { tipo: 'embridado' | 'recorrido' | 'discontinuo' }>;
-type MarcaDePunto = Extract<Marca, { tipo: 'noViable' | TipoCajaPlano }>;
+type MarcaDePunto = Extract<Marca, { tipo: 'noViable' | 'salidaLateral' | TipoCajaPlano }>;
 
 /** Las líneas (embridado, recorrido) no se mueven: se borran y se vuelven a dibujar. */
 const esTrazo = (m: Marca): m is MarcaTrazo => 'puntos' in m;
 
-/** La X roja y las cajas son un punto del plano. */
-export const deUnPunto = (m: Marca): m is MarcaDePunto => m.tipo === 'noViable' || esCajaPlano(m);
+/** La X roja, la salida lateral y las cajas son un punto del plano. */
+export const deUnPunto = (m: Marca): m is MarcaDePunto => m.tipo === 'noViable' || m.tipo === 'salidaLateral' || esCajaPlano(m);
 
 const cerca = (p: Punto, marca: Marca, ctx: Contexto): boolean => {
   if (deUnPunto(marca)) return Math.abs(p.x - marca.pos.x) <= RADIO_X && Math.abs(p.y - marca.pos.y) <= RADIO_X;
@@ -146,6 +146,7 @@ const MANEJADORES: Readonly<Record<Herramienta, Manejador>> = {
   recorrido: nada,
   discontinuo: nada,
   noViable: (estado, pos, ctx) => poner(estado, { tipo: 'noViable', id: ctx.nuevoId(), pos }),
+  salidaLateral: (estado, pos, ctx) => poner(estado, { tipo: 'salidaLateral', id: ctx.nuevoId(), pos }),
   cajaFachada: ponerCaja('cajaFachada'),
   cajaEmpalme: ponerCaja('cajaEmpalme'),
   cajaArqueta: ponerCaja('cajaArqueta'),

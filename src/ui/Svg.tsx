@@ -1,8 +1,7 @@
 import type { JSX } from 'preact';
 import { trazos, type Color, type Primitiva } from '../pdf/primitivas.js';
 
-export const colorCss = (c: Color | null): string =>
-  c === null ? 'none' : `rgb(${c.map((v) => String(Math.round(v * 255))).join(' ')})`;
+export const colorCss = (c: Color | null): string => (c === null ? 'none' : `rgb(${c.map((v) => String(Math.round(v * 255))).join(' ')})`);
 
 type Pintor<T extends Primitiva['tipo']> = (p: Extract<Primitiva, { tipo: T }>, clave: number) => JSX.Element;
 
@@ -32,17 +31,11 @@ const PINTORES: { readonly [T in Primitiva['tipo']]: Pintor<T> } = {
       {...(p.discontinua ? { 'stroke-dasharray': trazos(p.grosor).join(' ') } : {})}
     />
   ),
+  circulo: (p, clave) => (
+    <circle key={clave} cx={p.x} cy={p.y} r={p.radio} fill={colorCss(p.relleno)} stroke={colorCss(p.borde)} stroke-width={p.grosor} />
+  ),
   rect: (p, clave) => (
-    <rect
-      key={clave}
-      x={p.x}
-      y={p.y}
-      width={p.ancho}
-      height={p.alto}
-      fill={colorCss(p.relleno)}
-      stroke={colorCss(p.borde)}
-      stroke-width={p.grosor}
-    />
+    <rect key={clave} x={p.x} y={p.y} width={p.ancho} height={p.alto} fill={colorCss(p.relleno)} stroke={colorCss(p.borde)} stroke-width={p.grosor} />
   ),
 };
 

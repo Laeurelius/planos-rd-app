@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { crearMedidor } from '../../src/pdf/dibujar.js';
-import { NARANJA, NEGRO, rect, ROJO, type Primitiva } from '../../src/pdf/primitivas.js';
+import { circulo, NARANJA, NEGRO, rect, ROJO, VERDE, type Primitiva } from '../../src/pdf/primitivas.js';
 import { colorCss, PrimitivasSvg } from '../../src/ui/Svg.js';
 import { enesimo } from './fabricas.js';
 
@@ -23,6 +23,7 @@ describe('PrimitivasSvg', () => {
       { tipo: 'linea', x1: 0, y1: 1, x2: 2, y2: 3, grosor: 3, color: NARANJA, discontinua: true },
       { tipo: 'linea', x1: 0, y1: 1, x2: 2, y2: 3, grosor: 1, color: NEGRO, discontinua: false },
       rect({ x: 1, y: 2, ancho: 3, alto: 4 }, null, NEGRO),
+      circulo({ x: 10, y: 20 }, 6, VERDE, null),
     ];
     const { container } = render(
       <svg>
@@ -36,6 +37,8 @@ describe('PrimitivasSvg', () => {
     expect(el('line', 0).getAttribute('stroke-dasharray')).toBe('7.2 4.8');
     expect(el('line', 1).getAttribute('stroke-dasharray')).toBeNull();
     expect(el('rect', 0).getAttribute('fill')).toBe('none');
+    expect(el('circle', 0).getAttribute('r')).toBe('6');
+    expect(el('circle', 0).getAttribute('stroke')).toBe('none');
     expect(el('rect', 0).getAttribute('stroke')).toBe('rgb(0 0 0)');
   });
 });

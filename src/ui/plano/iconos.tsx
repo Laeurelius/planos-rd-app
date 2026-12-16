@@ -28,6 +28,14 @@ const DIBUJOS: Readonly<Record<Herramienta, JSX.Element>> = {
   discontinuo: <path d="M3 18h8V7h10" fill="none" stroke={AZUL} stroke-width={3} stroke-dasharray="3.5 2.5" />,
   embridado: <path d="M3 17 9 9l6 6 6-9" fill="none" stroke={NARANJA} stroke-width={3} stroke-linejoin="round" />,
   noViable: <path d="M6 6l12 12M18 6 6 18" stroke={ROJO} stroke-width={3} stroke-linecap="round" />,
+  salidaLateral: (
+    <>
+      <circle cx={12} cy={12} r={9} fill="#26b340" stroke="#00661a" stroke-width={1.5} />
+      <text x={12} y={16.5} text-anchor="middle" font-size={13} font-weight="bold" fill="#fff" font-family="Helvetica, Arial, sans-serif">
+        B
+      </text>
+    </>
+  ),
   cajaFachada: caja(AZUL, '#002680'),
   cajaEmpalme: caja(NARANJA, '#994d00'),
   cajaArqueta: caja('#ff73bf', '#991a66'),

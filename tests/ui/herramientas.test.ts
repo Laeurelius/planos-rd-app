@@ -109,6 +109,15 @@ describe('tocar', () => {
     expect(tocar(con({ herramienta: 'borrar' }), caja.pos, ctx([caja])).acciones).toEqual([{ tipo: 'quitarMarca', id: 'z1' }]);
   });
 
+  it('salidaLateral: pone la B verde donde se toca, y se encuentra, se mueve y se borra', () => {
+    expect(tocar(con({ herramienta: 'salidaLateral' }), p, ctx()).acciones).toEqual([
+      { tipo: 'marca', marca: { tipo: 'salidaLateral', id: 'nuevo', pos: p } },
+    ]);
+    const b: Marca = { tipo: 'salidaLateral', id: 'b1', pos: { x: 10, y: 10 } };
+    expect(idEn({ x: 14, y: 6 }, [b])).toBe('b1');
+    expect(tocar(con({ herramienta: 'mover' }), { x: 12, y: 8 }, ctx([b])).estado.seleccion).toBe('b1');
+  });
+
   it('cajaEmpalme y cajaArqueta: ponen la caja naranja o la rosa, que también se mueven', () => {
     for (const tipo of ['cajaEmpalme', 'cajaArqueta'] as const) {
       expect(tocar(con({ herramienta: tipo }), p, ctx()).acciones).toEqual([{ tipo: 'marca', marca: { tipo, id: 'nuevo', pos: p } }]);

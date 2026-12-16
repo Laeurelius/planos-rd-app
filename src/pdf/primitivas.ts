@@ -15,6 +15,8 @@ export const AZUL_OSCURO: Color = [0, 0.15, 0.5];
 export const NARANJA_OSCURO: Color = [0.6, 0.3, 0];
 export const ROSA: Color = [1, 0.45, 0.75];
 export const ROSA_OSCURO: Color = [0.6, 0.1, 0.4];
+export const VERDE: Color = [0.15, 0.7, 0.25];
+export const VERDE_OSCURO: Color = [0, 0.4, 0.1];
 
 /**
  * Lo que se dibuja en un PDF. Coordenadas en puntos con el origen arriba a la izquierda
@@ -46,6 +48,16 @@ export type Primitiva =
       readonly y: number;
       readonly ancho: number;
       readonly alto: number;
+      readonly relleno: Color | null;
+      readonly borde: Color | null;
+      readonly grosor: number;
+    }
+  | {
+      /** Círculo con centro en (x, y). */
+      readonly tipo: 'circulo';
+      readonly x: number;
+      readonly y: number;
+      readonly radio: number;
       readonly relleno: Color | null;
       readonly borde: Color | null;
       readonly grosor: number;
@@ -169,6 +181,15 @@ export const flecha = (desde: Punto, hasta: Punto, color: Color, grosor = 0.8): 
     );
   return [linea(desde, hasta, color, grosor), ala(ABERTURA), ala(-ABERTURA)];
 };
+
+export const circulo = (centro: Punto, radio: number, relleno: Color | null, borde: Color | null, grosor = 1): Primitiva => ({
+  tipo: 'circulo',
+  ...centro,
+  radio,
+  relleno,
+  borde,
+  grosor,
+});
 
 export const rect = (caja: Rect, relleno: Color | null, borde: Color | null, grosor = 0.8): Primitiva => ({
   tipo: 'rect',

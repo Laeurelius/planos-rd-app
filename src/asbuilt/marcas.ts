@@ -3,6 +3,8 @@ import { etiquetaTramo } from '../dominio/calculos.js';
 import type { Marca, Punto, Rect, TipoCajaPlano, Tramo } from '../dominio/tipos.js';
 import {
   AMARILLO,
+  BLANCO,
+  circulo,
   AZUL_OSCURO,
   AZUL_RECORRIDO,
   flecha,
@@ -14,7 +16,10 @@ import {
   ROJO,
   ROSA,
   ROSA_OSCURO,
+  texto,
   textoEnCaja,
+  VERDE,
+  VERDE_OSCURO,
   type Color,
   type Medidor,
   type Primitiva,
@@ -120,6 +125,20 @@ const dibujarCajaPlano = ({ tipo, pos: { x, y } }: MarcaCaja): Primitiva[] => {
   return [rect({ x: x - media, y: y - media, ancho: LADO_CAJA, alto: LADO_CAJA }, relleno, borde, 1)];
 };
 
+const RADIO_SALIDA = 6;
+const TAM_SALIDA = 9;
+
+/** Salida lateral: una B blanca en un círculo verde. */
+const dibujarSalida = (pos: Punto, medidor: Medidor): Primitiva[] => [
+  circulo(pos, RADIO_SALIDA, VERDE, VERDE_OSCURO),
+  texto(pos.x - medidor('B', TAM_SALIDA, true) / 2, pos.y + TAM_SALIDA * 0.35, 'B', TAM_SALIDA, BLANCO, true),
+];
+
+const DIBUJO_DE_PUNTO: Readonly<Record<'noViable' | 'salidaLateral', (pos: Punto, medidor: Medidor) => Primitiva[]>> = {
+  noViable: dibujarX,
+  salidaLateral: dibujarSalida,
+};
+
 /** Color, grosor y si es discontinua cada línea: embridado naranja, recorrido azul y la discontinua azul. */
 const ESTILO_TRAZO: Readonly<Record<Extract<Marca, { puntos: unknown }>['tipo'], readonly [Color, number, boolean]>> = {
   embridado: [NARANJA, 3, false],
@@ -130,7 +149,9 @@ const ESTILO_TRAZO: Readonly<Record<Extract<Marca, { puntos: unknown }>['tipo'],
 const dibujarMarca = (marca: Marca, tramos: readonly Tramo[], medidor: Medidor): Primitiva[] => {
   if (esCajaPlano(marca)) return dibujarCajaPlano(marca);
   if ('puntos' in marca) return dibujarTrazo(marca.puntos, ...ESTILO_TRAZO[marca.tipo]);
-  return marca.tipo === 'noViable' ? dibujarX(marca.pos) : dibujarCaja(marca, tramos, medidor);
+  return marca.tipo === 'noViable' || marca.tipo === 'salidaLateral'
+    ? DIBUJO_DE_PUNTO[marca.tipo](marca.pos, medidor)
+    : dibujarCaja(marca, tramos, medidor);
 };
 
 export const marcasAPrimitivas = (marcas: readonly Marca[], tramos: readonly Tramo[], medidor: Medidor): Primitiva[] =>

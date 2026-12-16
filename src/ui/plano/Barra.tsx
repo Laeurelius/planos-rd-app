@@ -14,6 +14,7 @@ const NOMBRES: Readonly<Record<Herramienta, readonly [string, string]>> = {
   discontinuo: ['Línea discontinua (azul)', 'Discontinua'],
   embridado: ['Embridado (naranja)', 'Embridado'],
   noViable: ['X roja (anulado)', 'Anulado'],
+  salidaLateral: ['Salida lateral (B verde)', 'Salida lat.'],
   cajaFachada: ['Caja de fachada Z24 (azul)', 'Z24'],
   cajaEmpalme: ['Caja de empalme (naranja)', 'Empalme'],
   cajaArqueta: ['CTO en arqueta (rosa)', 'CTO arqueta'],
@@ -24,7 +25,7 @@ const NOMBRES: Readonly<Record<Herramienta, readonly [string, string]>> = {
 const GRUPOS: readonly (readonly [string, readonly Herramienta[]])[] = [
   ['Textos', ['etiqueta', 'nota', 'flecha']],
   ['Líneas', ['recorrido', 'discontinuo', 'embridado']],
-  ['Cajas y marcas', ['cajaFachada', 'cajaEmpalme', 'cajaArqueta', 'noViable']],
+  ['Cajas y marcas', ['cajaFachada', 'cajaEmpalme', 'cajaArqueta', 'salidaLateral', 'noViable']],
   ['Editar', ['mover', 'borrar']],
 ];
 
@@ -92,6 +93,7 @@ const OPCIONES: Readonly<Record<Herramienta, (props: PropsBarra) => JSX.Element>
   recorrido: () => <Pista texto="Dibuja con el dedo el recorrido nuevo: la app lo deja recto" />,
   discontinuo: () => <Pista texto="Dibuja con el dedo la línea discontinua: la app la deja recta" />,
   noViable: () => <Pista texto="Toca donde va la X de lo anulado" />,
+  salidaLateral: () => <Pista texto="Toca donde la fachada conecta con el canalizado" />,
   cajaFachada: pistaCaja('la caja de fachada Z24'),
   cajaEmpalme: pistaCaja('la caja de empalme'),
   cajaArqueta: pistaCaja('la CTO en arqueta'),

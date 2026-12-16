@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cajaDeMarca, marcasAPrimitivas } from '../../src/asbuilt/marcas.js';
 import type { Marca } from '../../src/dominio/tipos.js';
-import { AZUL_OSCURO, AZUL_RECORRIDO, NARANJA, ROSA } from '../../src/pdf/primitivas.js';
+import { AZUL_OSCURO, AZUL_RECORRIDO, NARANJA, ROSA, VERDE, VERDE_OSCURO } from '../../src/pdf/primitivas.js';
 import { tramo } from '../dominio/fabricas.js';
 import { medidorFijo } from '../pdf/medidor.js';
 
@@ -65,6 +65,15 @@ describe('caja de fachada Z24', () => {
       marcasAPrimitivas([{ tipo, id: 'c', pos: { x: 50, y: 50 } }], tramos, medidorFijo)[0];
     expect(relleno('cajaEmpalme')).toMatchObject({ tipo: 'rect', x: 45, y: 45, relleno: NARANJA });
     expect(relleno('cajaArqueta')).toMatchObject({ tipo: 'rect', x: 45, y: 45, relleno: ROSA });
+  });
+});
+
+describe('salida lateral', () => {
+  it('se pinta como una B en un círculo verde', () => {
+    const marca: Marca = { tipo: 'salidaLateral', id: 'b', pos: { x: 50, y: 50 } };
+    const [fondo, letra] = marcasAPrimitivas([marca], tramos, medidorFijo);
+    expect(fondo).toEqual({ tipo: 'circulo', x: 50, y: 50, radio: 6, relleno: VERDE, borde: VERDE_OSCURO, grosor: 1 });
+    expect(letra).toMatchObject({ tipo: 'texto', texto: 'B', negrita: true, tam: 9, x: 47.75, y: 53.15 });
   });
 });
 

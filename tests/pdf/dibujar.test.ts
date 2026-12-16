@@ -1,7 +1,7 @@
 import { degrees, PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { cargarFuentes, dibujarEnVista, dibujarPrimitivas, limpiarTexto, medidorDe } from '../../src/pdf/dibujar.js';
-import { flecha, NEGRO, rect, ROJO, type Primitiva } from '../../src/pdf/primitivas.js';
+import { circulo, flecha, NEGRO, rect, ROJO, type Primitiva } from '../../src/pdf/primitivas.js';
 import { leerTextos } from './leer.js';
 
 describe('limpiarTexto', () => {
@@ -26,6 +26,8 @@ describe('dibujarPrimitivas', () => {
       rect({ x: 40, y: 10, ancho: 20, alto: 20 }, null, null),
       ...flecha({ x: 0, y: 0 }, { x: 100, y: 100 }, NEGRO),
       { tipo: 'linea', x1: 0, y1: 0, x2: 10, y2: 0, grosor: 1, color: NEGRO, discontinua: true },
+      circulo({ x: 200, y: 100 }, 6, ROJO, NEGRO),
+      circulo({ x: 220, y: 100 }, 6, null, null),
     ];
     dibujarPrimitivas(pagina, prims, fuentes);
     const textos = await leerTextos(await doc.save());

@@ -97,6 +97,17 @@ describe('editor del DIN', () => {
     expect(textosEnviados(enviar)).toEqual([[{ ...hola, pos: { x: 150, y: 120 } }]]);
   });
 
+  it('mientras se arrastra un texto la hoja se queda quieta (el dedo no la desplaza)', () => {
+    const enviar = montar(din114680({ textos: [hola] }));
+    expect(fireEvent.touchMove(hoja())).toBe(true);
+    fireEvent.pointerDown(hoja(), { clientX: 105, clientY: 105 });
+    expect(fireEvent.touchMove(hoja())).toBe(false);
+    fireEvent.pointerMove(hoja(), { clientX: 125, clientY: 105 });
+    fireEvent.pointerCancel(hoja());
+    expect(fireEvent.touchMove(hoja())).toBe(true);
+    expect(textosEnviados(enviar)).toEqual([[{ ...hola, pos: { x: 120, y: 100 } }]]);
+  });
+
   it('deshace y rehace los cambios', () => {
     const enviar = montar(din114680({ textos: [hola] }));
     expect(screen.getByRole('button', { name: 'Deshacer' })).toHaveProperty('disabled', true);

@@ -1,6 +1,6 @@
 /** La hoja del DIN: la plantilla de fondo, lo rellenado y los textos libres, que se tocan y se arrastran. */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { dibujarAlzado } from '../../din/alzado.js';
 import { HOJA } from '../../din/plantillas.js';
 import { rellenarHoja } from '../../din/relleno.js';
@@ -41,30 +41,39 @@ interface UsoArrastre {
   readonly empezar: (e: PointerEvent) => void;
   readonly seguir: (e: PointerEvent) => void;
   readonly acabar: () => void;
+  /** Mientras se arrastra un texto, el dedo no desplaza la hoja. */
+  readonly frenar: (e: TouchEvent) => void;
 }
 
 const useArrastre = ({ din, medidor, alMover }: PropsHoja): UsoArrastre => {
+  /** También fuera del estado: los eventos del dedo llegan antes que el repintado. */
+  const actual = useRef<Arrastre | null>(null);
   const [arrastre, setArrastre] = useState<Arrastre | null>(null);
-  const acabar = (): void => {
-    if (arrastre !== null && movido(arrastre)) alMover(arrastre.id, arrastre.pos);
-    setArrastre(null);
+  const poner = (a: Arrastre | null): void => {
+    actual.current = a;
+    setArrastre(a);
   };
   return {
     textos: din.textos.map((t) => (t.id === arrastre?.id ? { ...t, pos: arrastre.pos } : t)),
-    empezar: (e: PointerEvent): void => {
+    empezar: (e): void => {
       const p = punto(e);
       const t = textoEn(p, din.textos, medidor);
-      setArrastre(t === null ? null : { id: t.id, desde: p, origen: t.pos, pos: t.pos });
+      poner(t === null ? null : { id: t.id, desde: p, origen: t.pos, pos: t.pos });
     },
-    seguir: (e: PointerEvent): void => {
-      if (arrastre === null) return;
+    seguir: (e): void => {
+      const a = actual.current;
+      if (a === null) return;
       const p = punto(e);
-      setArrastre({
-        ...arrastre,
-        pos: { x: redondo(arrastre.origen.x + p.x - arrastre.desde.x), y: redondo(arrastre.origen.y + p.y - arrastre.desde.y) },
-      });
+      poner({ ...a, pos: { x: redondo(a.origen.x + p.x - a.desde.x), y: redondo(a.origen.y + p.y - a.desde.y) } });
     },
-    acabar,
+    acabar: (): void => {
+      const a = actual.current;
+      if (a !== null && movido(a)) alMover(a.id, a.pos);
+      poner(null);
+    },
+    frenar: (e): void => {
+      if (actual.current !== null) e.preventDefault();
+    },
   };
 };
 
@@ -91,6 +100,8 @@ export const HojaDin = (props: PropsHoja): JSX.Element => {
         onPointerMove={arrastre.seguir}
         onPointerUp={arrastre.acabar}
         onPointerLeave={arrastre.acabar}
+        onPointerCancel={arrastre.acabar}
+        onTouchMove={arrastre.frenar}
       >
         <rect x={0} y={0} width={HOJA.ancho} height={HOJA.alto} fill="white" />
         {fondo !== null && <image href={fondo} x={0} y={0} width={HOJA.ancho} height={HOJA.alto} />}

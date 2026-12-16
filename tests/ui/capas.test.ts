@@ -11,7 +11,8 @@ import { proyecto } from './fabricas.js';
 const equis: Marca = { tipo: 'noViable', id: 'x1', pos: { x: 50, y: 50 } };
 const nota: Marca = { tipo: 'nota', id: 'n1', texto: 'Hola', pos: { x: 10, y: 10 }, flecha: null };
 const caja: Marca = { tipo: 'cajaFachada', id: 'z1', pos: { x: 90, y: 90 } };
-const p = proyecto({ tramos: [tramo({ id: 'a', fach: 162 })], marcas: [equis, nota, caja] });
+const salida: Marca = { tipo: 'salidaLateral', id: 'b1', pos: { x: 120, y: 90 } };
+const p = proyecto({ tramos: [tramo({ id: 'a', fach: 162 })], marcas: [equis, nota, caja, salida] });
 
 const textos = (prims: ReturnType<typeof capasPlano>): string[] => prims.flatMap((x) => (x.tipo === 'texto' ? [x.texto] : []));
 
@@ -26,7 +27,7 @@ describe('aPuntoPdf', () => {
 describe('capasPlano', () => {
   it('incluye las marcas y, si se conoce la plantilla, la tabla', () => {
     expect(textos(capasPlano(p, ESTADO_INICIAL, medidorFijo, PLANTILLAS.H))).toContain('162 m 12FO');
-    expect(textos(capasPlano(p, ESTADO_INICIAL, medidorFijo, null))).toEqual(['Hola']);
+    expect(textos(capasPlano(p, ESTADO_INICIAL, medidorFijo, null))).toEqual(['Hola', 'B']);
   });
 
   it('pinta el tramo embridado a medio dibujar', () => {
@@ -43,6 +44,7 @@ describe('capasPlano', () => {
     expect(azules('x1')).toBe(1);
     expect(azules('n1')).toBe(1);
     expect(azules('z1')).toBe(1);
+    expect(azules('b1')).toBe(1);
     expect(azules('zz')).toBe(0);
     expect(azules(null)).toBe(0);
   });

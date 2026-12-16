@@ -114,6 +114,8 @@ describe('Plano', () => {
     expect(screen.getByText('Toca donde se ha puesto de verdad la caja de empalme')).toBeTruthy();
     herramienta('CTO en arqueta (rosa)');
     expect(screen.getByText('Toca donde se ha puesto de verdad la CTO en arqueta')).toBeTruthy();
+    herramienta('Salida lateral (B verde)');
+    expect(screen.getByText('Toca donde la fachada conecta con el canalizado')).toBeTruthy();
     herramienta('Borrar');
     expect(screen.getByText('Toca la marca que quieres borrar')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Borrar' }).getAttribute('aria-pressed')).toBe('true');
