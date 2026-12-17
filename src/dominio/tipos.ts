@@ -62,6 +62,12 @@ export interface Rect {
  */
 export type TipoCajaPlano = 'cajaFachada' | 'cajaEmpalme' | 'cajaArqueta';
 
+/**
+ * Letras en un círculo verde: salida lateral (D, donde la fachada conecta con un canalizado),
+ * malla por conducto ocupado (A) y malla por conducto vacante (B).
+ */
+export type TipoCirculoPlano = 'salidaLateral' | 'mallaOcupado' | 'mallaVacante';
+
 /** Lo que se pinta encima del mapa del plano. */
 export type Marca =
   | { readonly tipo: 'etiqueta'; readonly id: string; readonly tramoId: string; readonly pos: Punto; readonly flecha: Punto | null }
@@ -72,8 +78,7 @@ export type Marca =
   /** Línea azul discontinua dibujada a dedo. */
   | { readonly tipo: 'discontinuo'; readonly id: string; readonly puntos: readonly Punto[] }
   | { readonly tipo: 'noViable'; readonly id: string; readonly pos: Punto }
-  /** Salida lateral: donde la fachada conecta con un canalizado (B en un círculo verde). */
-  | { readonly tipo: 'salidaLateral'; readonly id: string; readonly pos: Punto }
+  | { readonly tipo: TipoCirculoPlano; readonly id: string; readonly pos: Punto }
   | { readonly tipo: TipoCajaPlano; readonly id: string; readonly pos: Punto };
 
 export interface Totales {

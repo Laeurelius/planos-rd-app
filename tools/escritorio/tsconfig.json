@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "rootDir": "../..",
+    "noEmit": false,
+    "declaration": false,
+    "sourceMap": false
+  },
+  "files": ["rutas.ts", "servidor.ts", "bin/main.ts"]
+}

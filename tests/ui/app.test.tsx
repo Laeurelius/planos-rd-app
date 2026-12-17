@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { abrirAlmacen, type Almacen } from '../../src/app/almacen.js';
+import type { PropsActualizacion } from '../../src/ui/Actualizacion.js';
 import { App, type PropsApp } from '../../src/ui/App.js';
 import { tramo } from '../dominio/fabricas.js';
 import { medidorFijo } from '../pdf/medidor.js';
@@ -34,6 +35,23 @@ const pulsar = (nombre: string | RegExp): void => {
 };
 
 describe('App', () => {
+  it('en el inicio dice la versión y avisa si hay otra nueva (si la app sabe actualizarse)', async () => {
+    const almacen = await abrirAlmacen(new IDBFactory());
+    const actualizacion: PropsActualizacion = { version: '2.0', buscar: () => Promise.resolve({ version: '2.1', url: 'u' }), instalar: vi.fn() };
+    render(
+      <App
+        cargar={() => Promise.resolve({ almacen, medidor: medidorFijo })}
+        renderizar={vi.fn()}
+        plantillaDin={vi.fn()}
+        guardar={vi.fn()}
+        compartir={null}
+        actualizacion={actualizacion}
+      />,
+    );
+    expect(await screen.findByText('Versión 2.0')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Actualizar a la 2.1' })).toBeTruthy();
+  });
+
   it('avisa si no se puede abrir el almacén', async () => {
     render(<App cargar={() => Promise.reject(new Error('sin permiso'))} renderizar={vi.fn()} plantillaDin={vi.fn()} guardar={vi.fn()} compartir={null} />);
     expect(screen.getByText('Cargando…')).toBeTruthy();

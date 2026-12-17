@@ -5,7 +5,14 @@ App para las brigadas de RD (fibra) que hace los dos entregables de cada PON des
 - **Plano AS-BUILT**: sobre el plano vacío del encargado (apaisado o vertical) pone las etiquetas de los tramos y rellena la tabla (semana, proyecto, brigada, PON, estado, UUII, metros por tramo en CAN / FACH / INT / POS / MALL y total).
 - **Plano DIN**: sobre las dos plantillas originales de DIGI (2 o 4 verticales), sin modificarlas. Al poner la CTO rellena calle, números, dirección, PON, UUII y portales con la capa de edificios; todo se puede cambiar, porque replanteo a veces se equivoca.
 
-Se usa como app de Android (APK). El APK no está en el repositorio: se genera con los pasos de "Desarrollo".
+Se usa como app de Android (APK) y como programa de Windows. Las dos se descargan de las [versiones publicadas](https://github.com/Laeurelius/planos-rd-app/releases/latest):
+
+- **Móvil**: `PlanosDIGI-X.apk`. Se instala encima de la anterior sin perder los PON.
+- **Ordenador (Windows)**: `PlanosDIGI-escritorio-X.zip`. Se descomprime y se abre `Planos DIGI.exe` (no hace falta instalar nada). Como no va firmado, la primera vez Windows puede avisar: "Más información" → "Ejecutar de todas formas". Los datos se guardan en `AppData\Roaming\Planos DIGI`, no en la carpeta del programa.
+
+Al abrirse, las dos miran si hay una versión nueva publicada y la ofrecen. En el ordenador solo se descarga la app (unos 3 MB), no el programa entero.
+
+Para generar el programa de escritorio: `npm run escritorio` (deja el `.zip` y el `.html` de la app en `entregas/`).
 
 ## Usarla en otra ciudad o provincia
 

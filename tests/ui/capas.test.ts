@@ -27,7 +27,7 @@ describe('aPuntoPdf', () => {
 describe('capasPlano', () => {
   it('incluye las marcas y, si se conoce la plantilla, la tabla', () => {
     expect(textos(capasPlano(p, ESTADO_INICIAL, medidorFijo, PLANTILLAS.H))).toContain('162 m 12FO');
-    expect(textos(capasPlano(p, ESTADO_INICIAL, medidorFijo, null))).toEqual(['Hola', 'B']);
+    expect(textos(capasPlano(p, ESTADO_INICIAL, medidorFijo, null))).toEqual(['Hola', 'D']);
   });
 
   it('pinta el tramo embridado a medio dibujar', () => {

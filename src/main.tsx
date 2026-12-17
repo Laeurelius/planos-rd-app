@@ -2,11 +2,13 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { render } from 'preact';
+import { buscarNovedad, instalarApk, instalarEnEscritorio, type Pedir, type Plataforma } from './app/actualizar.js';
 import { abrirAlmacen } from './app/almacen.js';
 import type { BytesPlantilla } from './din/plantillas.js';
 import din2 from './din/plantillas/din-2-verticales.pdf?url';
 import din4 from './din/plantillas/din-4-verticales.pdf?url';
 import { crearMedidor } from './pdf/dibujar.js';
+import type { PropsActualizacion } from './ui/Actualizacion.js';
 import { App, type Arranque } from './ui/App.js';
 import { compartirDelNavegador, descargar, pedirLiberar, pedirPersistencia, registrarServicio } from './ui/navegador.js';
 import { compartirEnApp, guardarEnApp, type PuertosNativos } from './ui/nativo.js';
@@ -64,6 +66,31 @@ const dictar = enApk ? dictadoNativo(registerPlugin<PluginDictado>('Dictado')) :
 const URL_PLANTILLA = { 2: din2, 4: din4 } as const;
 const plantillaDin: BytesPlantilla = async (modelo) => new Uint8Array(await (await fetch(URL_PLANTILLA[modelo])).arrayBuffer());
 
+/** La versión, puesta al compilar (la del APK). */
+declare const __VERSION__: string;
+
+/** Dentro del programa de escritorio la app se sirve desde app://planos/. */
+const enEscritorio = location.protocol === 'app:';
+const pedir: Pedir = (url, opciones) => fetch(url, opciones);
+
+const INSTALAR: Readonly<Record<Plataforma, PropsActualizacion['instalar']>> = {
+  android: instalarApk((url) => {
+    location.href = url;
+  }),
+  escritorio: instalarEnEscritorio(pedir, () => {
+    location.reload();
+  }),
+};
+
+/** En el APK y en el programa de escritorio se avisa de las versiones nuevas publicadas en GitHub. */
+const actualizacionEn = (plataforma: Plataforma): PropsActualizacion => ({
+  version: __VERSION__,
+  buscar: () => buscarNovedad(pedir, __VERSION__, plataforma),
+  instalar: INSTALAR[plataforma],
+});
+
+const plataforma: Plataforma | null = enApk ? 'android' : enEscritorio ? 'escritorio' : null;
+
 // En el APK la app ya va dentro: el service worker sobra (y podría servir una versión vieja).
 if (!enApk) registrarServicio(navigator);
 
@@ -77,6 +104,7 @@ if (raiz !== null) {
         plantillaDin={plantillaDin}
         guardar={enApk ? guardarEnApp(ANDROID) : descargar}
         compartir={enApk ? compartirEnApp(ANDROID) : compartirDelNavegador()}
+        {...(plataforma === null ? {} : { actualizacion: actualizacionEn(plataforma) })}
       />
     </Voz.Provider>,
     raiz,

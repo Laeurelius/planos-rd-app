@@ -108,6 +108,22 @@ describe('editor del DIN', () => {
     expect(textosEnviados(enviar)).toEqual([[{ ...hola, pos: { x: 120, y: 100 } }]]);
   });
 
+  it('con varios textos solo cambia o mueve el elegido; sin historial, deshacer no hace nada', () => {
+    const otro: TextoDin = { ...textoNuevo('t2', { x: 500, y: 500 }), texto: 'Otro' };
+    const enviar = montar(din114680({ textos: [hola, otro] }));
+    pulsar('Deshacer');
+    pulsar('Rehacer');
+    tocarHoja(105, 105);
+    pulsar('Negrita');
+    fireEvent.pointerDown(hoja(), { clientX: 105, clientY: 105 });
+    fireEvent.pointerMove(hoja(), { clientX: 115, clientY: 105 });
+    fireEvent.pointerUp(hoja());
+    expect(textosEnviados(enviar)).toEqual([
+      [{ ...hola, negrita: true }, otro],
+      [{ ...hola, pos: { x: 110, y: 100 } }, otro],
+    ]);
+  });
+
   it('deshace y rehace los cambios', () => {
     const enviar = montar(din114680({ textos: [hola] }));
     expect(screen.getByRole('button', { name: 'Deshacer' })).toHaveProperty('disabled', true);

@@ -68,12 +68,20 @@ describe('caja de fachada Z24', () => {
   });
 });
 
-describe('salida lateral', () => {
-  it('se pinta como una B en un círculo verde', () => {
+describe('letras en círculo verde', () => {
+  const letraDe = (tipo: 'salidaLateral' | 'mallaOcupado' | 'mallaVacante'): unknown =>
+    marcasAPrimitivas([{ tipo, id: 'c', pos: { x: 50, y: 50 } }], tramos, medidorFijo)[1];
+
+  it('la salida lateral es una D en un círculo verde', () => {
     const marca: Marca = { tipo: 'salidaLateral', id: 'b', pos: { x: 50, y: 50 } };
     const [fondo, letra] = marcasAPrimitivas([marca], tramos, medidorFijo);
     expect(fondo).toEqual({ tipo: 'circulo', x: 50, y: 50, radio: 6, relleno: VERDE, borde: VERDE_OSCURO, grosor: 1 });
-    expect(letra).toMatchObject({ tipo: 'texto', texto: 'B', negrita: true, tam: 9, x: 47.75, y: 53.15 });
+    expect(letra).toMatchObject({ tipo: 'texto', texto: 'D', negrita: true, tam: 9, x: 47.75, y: 53.15 });
+  });
+
+  it('la malla por conducto ocupado es una A y por conducto vacante una B', () => {
+    expect(letraDe('mallaOcupado')).toMatchObject({ texto: 'A' });
+    expect(letraDe('mallaVacante')).toMatchObject({ texto: 'B' });
   });
 });
 

@@ -8,6 +8,7 @@ import type { CapasMunicipio } from '../capas/tipos.js';
 import { capasDeArchivo } from '../capas/cargar.js';
 import { fechaLocal } from '../app/diario.js';
 import type { Medidor } from '../pdf/primitivas.js';
+import { Actualizacion, type PropsActualizacion } from './Actualizacion.js';
 import { Capas } from './capas/Capas.js';
 import { Diario } from './diario/Diario.js';
 import { Editor, type Servicios } from './Editor.js';
@@ -20,6 +21,8 @@ export interface Arranque {
 export interface PropsApp extends Omit<Servicios, 'almacen' | 'medidor' | 'capas'> {
   /** Abre el almacén; `avisar` enseña lo que retrase el arranque (p. ej. otra ventana abierta). */
   readonly cargar: (avisar: (texto: string) => void, paso: (texto: string) => void) => Promise<Arranque>;
+  /** En el APK y en el programa de escritorio: la versión y cómo ponerse al día. */
+  readonly actualizacion?: PropsActualizacion;
 }
 
 /** Del último PON se copian el municipio y la brigada. */
@@ -37,11 +40,12 @@ interface PropsInicio {
   readonly capas: readonly CapasMunicipio[];
   readonly cargarCapas: (archivo: File) => Promise<void>;
   readonly abrirDiario: () => void;
+  readonly actualizacion?: PropsActualizacion | undefined;
 }
 
 const nombre = (p: Proyecto): string => (p.ficha.pon === '' ? 'PON sin nombre' : p.ficha.pon);
 
-export const Inicio = ({ proyectos, abrir, nuevo, borrar, capas, cargarCapas, abrirDiario }: PropsInicio): JSX.Element => (
+export const Inicio = ({ proyectos, abrir, nuevo, borrar, capas, cargarCapas, abrirDiario, actualizacion }: PropsInicio): JSX.Element => (
   <div class="inicio">
     <header class="cabecera">
       <h1>Planos DIGI</h1>
@@ -81,6 +85,7 @@ export const Inicio = ({ proyectos, abrir, nuevo, borrar, capas, cargarCapas, ab
         ))}
       </ul>
       <Capas capas={capas} cargar={cargarCapas} />
+      {actualizacion !== undefined && <Actualizacion {...actualizacion} />}
     </main>
   </div>
 );
@@ -161,6 +166,7 @@ export const App = ({ cargar, ...resto }: PropsApp): JSX.Element => {
     }
     return (
       <Inicio
+        actualizacion={resto.actualizacion}
         abrirDiario={() => {
           setDiario(true);
         }}

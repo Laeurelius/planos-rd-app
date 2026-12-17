@@ -1,6 +1,6 @@
 import { pares } from '../dominio/listas.js';
 import { etiquetaTramo } from '../dominio/calculos.js';
-import type { Marca, Punto, Rect, TipoCajaPlano, Tramo } from '../dominio/tipos.js';
+import type { Marca, Punto, Rect, TipoCajaPlano, TipoCirculoPlano, Tramo } from '../dominio/tipos.js';
 import {
   AMARILLO,
   BLANCO,
@@ -128,15 +128,19 @@ const dibujarCajaPlano = ({ tipo, pos: { x, y } }: MarcaCaja): Primitiva[] => {
 const RADIO_SALIDA = 6;
 const TAM_SALIDA = 9;
 
-/** Salida lateral: una B blanca en un círculo verde. */
-const dibujarSalida = (pos: Punto, medidor: Medidor): Primitiva[] => [
-  circulo(pos, RADIO_SALIDA, VERDE, VERDE_OSCURO),
-  texto(pos.x - medidor('B', TAM_SALIDA, true) / 2, pos.y + TAM_SALIDA * 0.35, 'B', TAM_SALIDA, BLANCO, true),
-];
+/** Letra blanca de cada círculo verde. */
+export const LETRA_CIRCULO: Readonly<Record<TipoCirculoPlano, string>> = { salidaLateral: 'D', mallaOcupado: 'A', mallaVacante: 'B' };
 
-const DIBUJO_DE_PUNTO: Readonly<Record<'noViable' | 'salidaLateral', (pos: Punto, medidor: Medidor) => Primitiva[]>> = {
-  noViable: dibujarX,
-  salidaLateral: dibujarSalida,
+type MarcaCirculo = Extract<Marca, { tipo: TipoCirculoPlano }>;
+
+export const esCirculoPlano = (m: Marca): m is MarcaCirculo => m.tipo in LETRA_CIRCULO;
+
+const dibujarCirculo = ({ tipo, pos }: MarcaCirculo, medidor: Medidor): Primitiva[] => {
+  const letra = LETRA_CIRCULO[tipo];
+  return [
+    circulo(pos, RADIO_SALIDA, VERDE, VERDE_OSCURO),
+    texto(pos.x - medidor(letra, TAM_SALIDA, true) / 2, pos.y + TAM_SALIDA * 0.35, letra, TAM_SALIDA, BLANCO, true),
+  ];
 };
 
 /** Color, grosor y si es discontinua cada línea: embridado naranja, recorrido azul y la discontinua azul. */
@@ -148,10 +152,9 @@ const ESTILO_TRAZO: Readonly<Record<Extract<Marca, { puntos: unknown }>['tipo'],
 
 const dibujarMarca = (marca: Marca, tramos: readonly Tramo[], medidor: Medidor): Primitiva[] => {
   if (esCajaPlano(marca)) return dibujarCajaPlano(marca);
+  if (esCirculoPlano(marca)) return dibujarCirculo(marca, medidor);
   if ('puntos' in marca) return dibujarTrazo(marca.puntos, ...ESTILO_TRAZO[marca.tipo]);
-  return marca.tipo === 'noViable' || marca.tipo === 'salidaLateral'
-    ? DIBUJO_DE_PUNTO[marca.tipo](marca.pos, medidor)
-    : dibujarCaja(marca, tramos, medidor);
+  return marca.tipo === 'noViable' ? dibujarX(marca.pos) : dibujarCaja(marca, tramos, medidor);
 };
 
 export const marcasAPrimitivas = (marcas: readonly Marca[], tramos: readonly Tramo[], medidor: Medidor): Primitiva[] =>
