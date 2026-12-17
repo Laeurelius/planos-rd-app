@@ -79,9 +79,9 @@ describe('letras en círculo verde', () => {
     expect(letra).toMatchObject({ tipo: 'texto', texto: 'D', negrita: true, tam: 9, x: 47.75, y: 53.15 });
   });
 
-  it('la malla por conducto ocupado es una A y por conducto vacante una B', () => {
-    expect(letraDe('mallaOcupado')).toMatchObject({ texto: 'A' });
-    expect(letraDe('mallaVacante')).toMatchObject({ texto: 'B' });
+  it('la malla por conducto ocupado es una B y por conducto vacante una A', () => {
+    expect(letraDe('mallaOcupado')).toMatchObject({ texto: 'B' });
+    expect(letraDe('mallaVacante')).toMatchObject({ texto: 'A' });
   });
 });
 

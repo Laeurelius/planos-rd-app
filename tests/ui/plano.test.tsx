@@ -116,9 +116,9 @@ describe('Plano', () => {
     expect(screen.getByText('Toca donde se ha puesto de verdad la CTO en arqueta')).toBeTruthy();
     herramienta('Salida lateral (D verde)');
     expect(screen.getByText('Toca donde la fachada conecta con el canalizado')).toBeTruthy();
-    herramienta('Malla por conducto ocupado (A verde)');
+    herramienta('Malla por conducto ocupado (B verde)');
     expect(screen.getByText('Toca donde va la malla por conducto ocupado')).toBeTruthy();
-    herramienta('Malla por conducto vacante (B verde)');
+    herramienta('Malla por conducto vacante (A verde)');
     expect(screen.getByText('Toca donde va la malla por conducto vacante')).toBeTruthy();
     herramienta('Borrar');
     expect(screen.getByText('Toca la marca que quieres borrar')).toBeTruthy();

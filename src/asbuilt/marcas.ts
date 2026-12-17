@@ -129,7 +129,7 @@ const RADIO_SALIDA = 6;
 const TAM_SALIDA = 9;
 
 /** Letra blanca de cada círculo verde. */
-export const LETRA_CIRCULO: Readonly<Record<TipoCirculoPlano, string>> = { salidaLateral: 'D', mallaOcupado: 'A', mallaVacante: 'B' };
+export const LETRA_CIRCULO: Readonly<Record<TipoCirculoPlano, string>> = { salidaLateral: 'D', mallaOcupado: 'B', mallaVacante: 'A' };
 
 type MarcaCirculo = Extract<Marca, { tipo: TipoCirculoPlano }>;
 
