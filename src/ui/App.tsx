@@ -128,7 +128,7 @@ export const App = ({ cargar, ...resto }: PropsApp): JSX.Element => {
         setArranque(a);
       },
       (e: unknown) => {
-        setError(`No se pudo abrir el almacén del móvil: ${String(e)}`);
+        setError(`No se pudo abrir el almacén de este dispositivo: ${String(e)}`);
       },
     );
     return (): void => {

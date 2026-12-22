@@ -6,7 +6,7 @@ import { textoNuevo, type TextoDin } from '../../src/din/textos.js';
 import { Dins } from '../../src/ui/din/Dins.js';
 import { din114680 } from '../din/fabricas.js';
 import { medidorFijo } from '../pdf/medidor.js';
-import { enviarFalso, plantillaDin, proyecto } from './fabricas.js';
+import { enviarFalso, plantillaDeDin, proyecto } from './fabricas.js';
 
 beforeEach(() => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 1191, height: 842 } as DOMRect);
@@ -22,7 +22,7 @@ const hola: TextoDin = { ...textoNuevo('t1', { x: 100, y: 100 }), texto: 'Hola' 
 
 const montar = (din: Din): ReturnType<typeof enviarFalso> => {
   const enviar = enviarFalso();
-  render(<Dins proyecto={proyecto({ dins: [din] })} enviar={enviar} medidor={medidorFijo} renderizar={renderizar} plantillaDin={plantillaDin} capas={[]} />);
+  render(<Dins proyecto={proyecto({ dins: [din] })} enviar={enviar} medidor={medidorFijo} renderizar={renderizar} plantillaDin={plantillaDeDin} guardarPlantilla={vi.fn()} capas={[]} />);
   return enviar;
 };
 const hoja = (): HTMLElement => screen.getByRole('img', { name: 'Vista previa del DIN' });
@@ -133,6 +133,29 @@ describe('editor del DIN', () => {
     pulsar('Rehacer');
     expect(textosEnviados(enviar)).toEqual([[], [hola], [hola]]);
     expect(screen.getByRole('button', { name: 'Rehacer' })).toHaveProperty('disabled', true);
+  });
+
+  it('con el teclado: Ctrl+Z, Ctrl+Y, Supr y Escape', () => {
+    const enviar = montar(din114680({ textos: [hola] }));
+    const tecla = (key: string, mas: KeyboardEventInit = {}, donde: Element = document.body): void => {
+      fireEvent.keyDown(donde, { key, ...mas });
+    };
+    tecla('Delete');
+    expect(enviar).not.toHaveBeenCalled();
+    tocarHoja(105, 105);
+    tecla('Escape');
+    expect(screen.queryByRole('region', { name: 'Texto elegido' })).toBeNull();
+    tocarHoja(105, 105);
+    tecla('Delete', {}, screen.getByLabelText('Texto'));
+    tecla('z', { ctrlKey: true }, screen.getByLabelText('Texto'));
+    tecla('a');
+    expect(enviar).not.toHaveBeenCalled();
+    tecla('Delete');
+    tecla('z', { ctrlKey: true });
+    tecla('y', { ctrlKey: true });
+    tecla('Z', { ctrlKey: true });
+    tecla('Z', { ctrlKey: true, shiftKey: true });
+    expect(textosEnviados(enviar)).toEqual([[], [hola], [hola], [hola], [hola]]);
   });
 
   it('los datos del edificio para el relleno automático van plegados', () => {

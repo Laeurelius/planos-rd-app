@@ -2,7 +2,7 @@ import type { Proyecto } from '../../app/proyecto.js';
 import { generarAsBuilt } from '../../asbuilt/generar.js';
 import { avisosDin, nombreArchivoDin } from '../../din/calculos.js';
 import { generarDin } from '../../din/generar.js';
-import type { BytesPlantilla } from '../../din/plantillas.js';
+import type { PlantillaDeDin } from '../../din/plantillas.js';
 import { avisosObra } from '../../dominio/validacion.js';
 
 export interface Archivo {
@@ -19,13 +19,13 @@ export const asBuilt = async (p: Proyecto, plano: Uint8Array): Promise<Archivo> 
   bytes: await generarAsBuilt(plano, p),
 });
 
-export const din = async (d: Proyecto['dins'][number], plantillas: BytesPlantilla): Promise<Archivo> => ({
+export const din = async (d: Proyecto['dins'][number], plantillas: PlantillaDeDin): Promise<Archivo> => ({
   nombre: nombreArchivoDin(d),
-  bytes: await generarDin(d, await plantillas(d.modelo)),
+  bytes: await generarDin(d, await plantillas(d)),
 });
 
 /** Todo lo que se entrega del PON: el AS-BUILT (si hay plano) y un PDF por DIN. */
-export const archivosDeEntrega = async (p: Proyecto, plano: Uint8Array | null, plantillas: BytesPlantilla): Promise<Archivo[]> => [
+export const archivosDeEntrega = async (p: Proyecto, plano: Uint8Array | null, plantillas: PlantillaDeDin): Promise<Archivo[]> => [
   ...(plano === null ? [] : [await asBuilt(p, plano)]),
   ...(await Promise.all(p.dins.map((d) => din(d, plantillas)))),
 ];

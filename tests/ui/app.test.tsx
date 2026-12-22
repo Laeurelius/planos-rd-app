@@ -156,7 +156,7 @@ describe('App', () => {
     pulsar('Nuevo PON');
     const estado = await screen.findByRole('status');
     await waitFor(() => {
-      expect(estado.textContent).toBe('✓ Guardado en el móvil');
+      expect(estado.textContent).toBe('✓ Guardado en este dispositivo');
     });
     let terminar = (): void => undefined;
     vi.spyOn(almacen, 'guardar').mockReturnValueOnce(new Promise((r) => { terminar = r; }));
@@ -164,7 +164,7 @@ describe('App', () => {
     expect(screen.getByRole('status').textContent).toBe('Guardando…');
     void act(() => { terminar(); });
     await waitFor(() => {
-      expect(screen.getByRole('status').textContent).toBe('✓ Guardado en el móvil');
+      expect(screen.getByRole('status').textContent).toBe('✓ Guardado en este dispositivo');
     });
   });
 

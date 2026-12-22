@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aplicar } from '../../src/app/acciones.js';
 import { nuevoId } from '../../src/app/id.js';
+import { din114680 } from '../din/fabricas.js';
 import { dinNuevo, plantasHasta, proyectoNuevo, tramoNuevo, verticalNueva, type Proyecto } from '../../src/app/proyecto.js';
 
 const base = (): Proyecto => proyectoNuevo('p1', new Date('2026-10-01T10:00:00'), { proyecto: 'Montijo', brigada: 'CS26' });
@@ -33,7 +34,7 @@ describe('fábricas', () => {
   });
 
   it('un DIN nuevo toma los datos del PON', () => {
-    const din = dinNuevo(base().ficha, { pon: 'MONTIJOA1.2', provincia: 'Badajoz' });
+    const din = dinNuevo(base().ficha, { pon: 'MONTIJOA1.2', provincia: 'Badajoz', plantilla: null });
     expect(din).toMatchObject({ tipo: 'riser', pon: 'MONTIJOA1.2', municipio: 'Montijo', provincia: 'Badajoz', plantaCto: 0 });
     expect(din.verticales).toHaveLength(1);
     expect(din.textos).toEqual([]);
@@ -94,6 +95,13 @@ describe('aplicar', () => {
     expect(p.dins[0]?.cto).toBe('114680');
     p = aplicar(p, { tipo: 'quitarDin', id });
     expect(p.dins).toEqual([]);
+  });
+
+  it('el DIN nuevo usa la misma plantilla subida que el anterior', () => {
+    const plantilla = { id: 'pl', nombre: 'x.pdf', relleno: false };
+    const con = aplicar({ ...base(), dins: [din114680({ plantilla })] }, { tipo: 'nuevoDin', provincia: 'Badajoz' });
+    expect(con.dins.at(-1)?.plantilla).toEqual(plantilla);
+    expect(aplicar(base(), { tipo: 'nuevoDin', provincia: 'Badajoz' }).dins[0]?.plantilla).toBeNull();
   });
 
   it('guarda el plano', () => {

@@ -13,7 +13,7 @@ const conNuevas = (): Proyecto => {
       { codigo: '115329', uuii: 8, instalada: true },
     ],
     tramos: [tramo({ id: 't1', origen: 'NUEVA 1', destino: '115329' }), tramo({ id: 't2', origen: 'NUEVA 10', destino: 'NUEVA 2' })],
-    dins: [{ ...dinNuevo(p.ficha, { pon: '', provincia: 'Badajoz' }), cto: 'nueva 1' }],
+    dins: [{ ...dinNuevo(p.ficha, { pon: '', provincia: 'Badajoz', plantilla: null }), cto: 'nueva 1' }],
     medidas: [{ id: 'm1', hora: 1, texto: '24598 punta en nueva 1-24512tsf\n24432 punta en Nueva1\n100 punta en nueva 10' }],
   };
 };

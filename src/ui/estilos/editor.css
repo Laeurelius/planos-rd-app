@@ -187,3 +187,26 @@
   cursor: pointer;
   padding: 0.25rem 0;
 }
+
+/* Con qué hoja se hace el DIN: la de la app o el PDF que pasa el encargado. */
+.plantilla-din {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  background: #fff;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.plantilla-din p {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.plantilla-din > button,
+.plantilla-din > .boton {
+  width: 100%;
+}
+
+.fila-formato .peligro {
+  padding-inline: 1rem;
+}

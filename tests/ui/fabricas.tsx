@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { vi } from 'vitest';
 import type { Accion } from '../../src/app/acciones.js';
 import { proyectoNuevo, type Proyecto } from '../../src/app/proyecto.js';
-import type { BytesPlantilla } from '../../src/din/plantillas.js';
+import type { PlantillaDeDin } from '../../src/din/plantillas.js';
 
 export const proyecto = (cambios: Partial<Proyecto> = {}): Proyecto => ({
   ...proyectoNuevo('p1', new Date('2026-10-01T10:00:00'), { proyecto: 'Montijo', brigada: 'CS26' }),
@@ -19,5 +19,5 @@ export const enesimo = <T,>(lista: readonly T[], i: number): T => {
 };
 
 /** Las plantillas DIN de verdad, leídas del disco. */
-export const plantillaDin: BytesPlantilla = (modelo) =>
+export const plantillaDeDin: PlantillaDeDin = ({ modelo }) =>
   Promise.resolve(new Uint8Array(readFileSync(`src/din/plantillas/din-${String(modelo)}-verticales.pdf`)));

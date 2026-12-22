@@ -69,7 +69,7 @@ const MANEJADORES: { readonly [A in Accion['tipo']]: Manejador<A> } = {
   }),
   marca: (p, a) => ({ ...p, marcas: ponerPorId(p.marcas, a.marca) }),
   quitarMarca: (p, a) => ({ ...p, marcas: quitarPorId(p.marcas, a.id) }),
-  nuevoDin: (p, a) => ({ ...p, dins: [...p.dins, dinNuevo(p.ficha, { pon: p.ficha.pon, provincia: a.provincia })] }),
+  nuevoDin: (p, a) => ({ ...p, dins: [...p.dins, dinNuevo(p.ficha, { pon: p.ficha.pon, provincia: a.provincia, plantilla: p.dins.at(-1)?.plantilla ?? null })] }),
   din: (p, a) => ({ ...p, dins: cambiarPorId(p.dins, a.id, a.cambios) }),
   quitarDin: (p, a) => ({ ...p, dins: quitarPorId(p.dins, a.id) }),
   plano: (p, a) => ({ ...p, plano: a.plano }),

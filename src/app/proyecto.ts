@@ -1,6 +1,6 @@
 import { semanaIso } from '../dominio/calculos.js';
 import type { Cto, Ficha, Marca, Tramo } from '../dominio/tipos.js';
-import type { Din, Planta, Vertical } from '../din/tipos.js';
+import type { Din, Planta, PlantillaPropia, Vertical } from '../din/tipos.js';
 import type { TiposTirada, Vinculos } from '../medidas/tiradas.js';
 import { nuevoId } from './id.js';
 
@@ -96,11 +96,14 @@ export const verticalNueva = (): Vertical => ({
 export interface DatosZona {
   readonly pon: string;
   readonly provincia: string;
+  /** La plantilla subida para el DIN anterior: el encargado pasa la misma para todos. */
+  readonly plantilla: PlantillaPropia | null;
 }
 
 export const dinNuevo = (ficha: Ficha, zona: DatosZona): Din => ({
   id: nuevoId(),
   modelo: 2,
+  plantilla: zona.plantilla,
   tipo: 'riser',
   calle: '',
   numeros: '',

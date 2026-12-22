@@ -1,0 +1,209 @@
+/*
+ * Ordenador (pantalla ancha): las pestañas pasan a la izquierda y el plano y el DIN aprovechan la
+ * ventana. En el móvil no cambia nada.
+ */
+@media (min-width: 1000px) {
+  :root {
+    --toque: 40px;
+    --lado: 104px;
+    --cabecera: 68px;
+  }
+
+  .cabecera,
+  .inicio .cabecera {
+    border-radius: 0;
+  }
+
+  .editor > .cabecera {
+    height: var(--cabecera);
+    padding-inline: 1.25rem;
+  }
+
+  .inicio .cabecera {
+    padding: 1.25rem max(1.25rem, calc((100vw - 1100px) / 2));
+  }
+
+  /* Pestañas en una columna, a la izquierda. */
+  .pestanas {
+    top: var(--cabecera);
+    right: auto;
+    width: var(--lado);
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 0.35rem;
+    padding: 0.75rem 0.5rem;
+    background: white;
+    box-shadow: 4px 0 20px rgb(16 37 74 / 0.06);
+  }
+
+  .pestanas button {
+    min-height: 66px;
+    font-size: 0.8rem;
+    border-radius: 12px;
+  }
+
+  main {
+    max-width: 1100px;
+    padding: 1rem 1.25rem 2rem;
+  }
+
+  .editor > main {
+    margin-left: var(--lado);
+  }
+
+  .editor > main.vista-plano,
+  .editor > main.vista-din {
+    max-width: none;
+  }
+
+  /* Los botones, del tamaño de su texto en vez de a todo lo ancho. */
+  .pestana > button,
+  .pestana > .boton,
+  .botones-entrega button,
+  .tiradas > button,
+  .inicio button.principal,
+  .diario-boton {
+    width: auto;
+    min-width: 220px;
+  }
+
+  .diario-boton {
+    margin: 0 0 0 0.6rem;
+  }
+
+  .botones-entrega {
+    align-items: flex-start;
+  }
+
+  .lista-pon {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .lista-pon li {
+    margin: 0;
+  }
+
+  /* Medidas: el chat a un lado y las tiradas que salen de él al otro. */
+  .vista-medidas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1.5rem;
+    align-content: start;
+  }
+
+  .vista-medidas > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .vista-medidas > .tiradas {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+
+  /* Tramos de dos en dos. */
+  .vista-tramos > .pestana {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
+    align-items: start;
+  }
+
+  .vista-tramos > .pestana > :not(.tarjeta) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  /* Plano y DIN: la hoja llena el alto de la ventana y las herramientas se ven todas. */
+  .herramientas {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .barra {
+    top: var(--cabecera);
+  }
+
+  .marco-plano {
+    max-height: calc(100vh - var(--cabecera) - 60px);
+  }
+
+  .din-actual {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+
+  .din-actual > * {
+    grid-column: 2;
+    margin: 0 0 0.75rem;
+  }
+
+  /* La hoja se queda a la vista mientras se rellenan los datos de la derecha. */
+  .din-actual > .zona-hoja {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    position: sticky;
+    top: calc(var(--cabecera) + 0.75rem);
+  }
+
+  /* La ayuda y el zoom, en la misma línea. */
+  .editor-hoja > .pista {
+    margin: 0.6rem 200px 0.5rem 0;
+  }
+
+  .editor-hoja .zoom {
+    margin-top: -2.35rem;
+  }
+
+  .zona-hoja .marco-plano {
+    max-height: calc(100vh - var(--cabecera) - 165px);
+  }
+
+  /* El texto elegido se cambia en la columna de la derecha: la hoja no se mueve al elegirlo. */
+  .editor-hoja {
+    position: relative;
+  }
+
+  .editor-hoja .panel-texto {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 1.25rem);
+    width: 360px;
+    margin: 0;
+  }
+
+  .din-actual:has(.panel-texto) > :not(.zona-hoja) {
+    visibility: hidden;
+  }
+}
+
+/* Con ratón: se nota por dónde se pasa y qué se ha elegido con el teclado. */
+@media (hover: hover) {
+  button:hover:not(:disabled, [aria-pressed='true'], .principal, .herramienta, .muestra, .volver),
+  .boton:hover {
+    border-color: var(--azul);
+  }
+
+  button.principal:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .herramientas .herramienta:hover:not(:disabled, [aria-pressed='true']) {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .lista-pon .pon:hover {
+    box-shadow: var(--sombra-alta);
+  }
+}
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--turquesa);
+  outline-offset: 2px;
+}

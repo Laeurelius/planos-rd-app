@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useEffect, useReducer, useState } from 'preact/hooks';
+import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
 import { aplicar, type Accion } from '../app/acciones.js';
 import type { Almacen } from '../app/almacen.js';
 import { nuevoId } from '../app/id.js';
@@ -9,6 +9,7 @@ import type { Medidor } from '../pdf/primitivas.js';
 import { Datos } from './Datos.js';
 import type { BytesPlantilla } from '../din/plantillas.js';
 import { Dins } from './din/Dins.js';
+import { leerPlantilla } from './din/plantilla.js';
 import type { Archivo } from './entregar/archivos.js';
 import { Entregar, type Compartir } from './entregar/Entregar.js';
 import { Plano, type Renderizar } from './plano/Plano.js';
@@ -61,6 +62,7 @@ export const Editor = ({ inicial, servicios, alVolver }: Props): JSX.Element => 
   const [proyecto, enviar] = useReducer(reductor, inicial);
   const [pestana, setPestana] = useState<Pestana>('datos');
   const [bytes, setBytes] = usePlano(almacen, inicial);
+  const plantillaDin = useMemo(() => leerPlantilla(almacen, servicios.plantillaDin), [almacen, servicios.plantillaDin]);
   const guardado = useGuardado(proyecto, almacen.guardar);
   const alCargarPlano = (nuevos: Uint8Array, nombre: string): void => {
     const id = proyecto.plano?.id ?? nuevoId();
@@ -76,9 +78,18 @@ export const Editor = ({ inicial, servicios, alVolver }: Props): JSX.Element => 
     plano: () => (
       <Plano {...comun} bytes={bytes} medidor={servicios.medidor} renderizar={servicios.renderizar} alCargarPlano={alCargarPlano} capas={servicios.capas} />
     ),
-    din: () => <Dins {...comun} medidor={servicios.medidor} renderizar={servicios.renderizar} plantillaDin={servicios.plantillaDin} capas={servicios.capas} />,
+    din: () => (
+      <Dins
+        {...comun}
+        medidor={servicios.medidor}
+        renderizar={servicios.renderizar}
+        plantillaDin={plantillaDin}
+        guardarPlantilla={almacen.guardarPlano}
+        capas={servicios.capas}
+      />
+    ),
     entregar: () => (
-      <Entregar {...comun} plano={bytes} guardar={servicios.guardar} compartir={servicios.compartir} plantillaDin={servicios.plantillaDin} />
+      <Entregar {...comun} plano={bytes} guardar={servicios.guardar} compartir={servicios.compartir} plantillaDin={plantillaDin} />
     ),
   };
   return (
@@ -92,7 +103,7 @@ export const Editor = ({ inicial, servicios, alVolver }: Props): JSX.Element => 
           <AvisoGuardado estado={guardado} />
         </div>
       </header>
-      <main key={pestana}>{contenido[pestana]()}</main>
+      <main key={pestana} class={`vista-${pestana}`}>{contenido[pestana]()}</main>
       <nav class="pestanas">
         {PESTANAS.map(([clave, rotulo]) => (
           <button key={clave} type="button" aria-pressed={pestana === clave} onClick={() => { setPestana(clave); }}>

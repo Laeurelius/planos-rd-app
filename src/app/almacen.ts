@@ -25,7 +25,7 @@ const PROYECTOS = 'proyectos';
 /** Los DIN de antes de elegir plantilla: la de 4 verticales si no caben en la de 2. */
 const completarDin = (d: Din): Din => {
   const viejo: Partial<Din> = d;
-  return { ...d, modelo: viejo.modelo ?? (d.verticales.length > 2 ? 4 : 2), textos: viejo.textos ?? [] };
+  return { ...d, modelo: viejo.modelo ?? (d.verticales.length > 2 ? 4 : 2), textos: viejo.textos ?? [], plantilla: viejo.plantilla ?? null };
 };
 
 /** Los tramos de antes no tenían bobina ni tirada. */
@@ -43,6 +43,10 @@ const completar = (p: Proyecto): Proyecto => {
     dins: p.dins.map(completarDin),
   };
 };
+
+/** Los PDF guardados aparte de un PON: su plano y las plantillas DIN subidas. */
+const pdfsDe = (p: Proyecto): string[] => [p.plano, ...p.dins.map((d) => d.plantilla)].flatMap((pdf) => (pdf === null ? [] : [pdf.id]));
+
 const PLANOS = 'planos';
 const CAPAS = 'capas';
 const DIARIO = 'diario';
@@ -125,8 +129,8 @@ export const abrirAlmacen = async (
 
   const borrar = async (id: string): Promise<void> => {
     const proyecto = (await esperar(almacen(PROYECTOS).get(id))) as Proyecto | undefined;
-    if (proyecto?.plano) {
-      await esperar(almacen(PLANOS, 'readwrite').delete(proyecto.plano.id));
+    for (const pdf of proyecto === undefined ? [] : pdfsDe(completar(proyecto))) {
+      await esperar(almacen(PLANOS, 'readwrite').delete(pdf));
     }
     await esperar(almacen(PROYECTOS, 'readwrite').delete(id));
   };

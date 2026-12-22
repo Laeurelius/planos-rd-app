@@ -6,7 +6,7 @@ import type { Din } from '../../src/din/tipos.js';
 import { Dins } from '../../src/ui/din/Dins.js';
 import { din114680, planta, vertical } from '../din/fabricas.js';
 import { medidorFijo } from '../pdf/medidor.js';
-import { enesimo, enviarFalso, plantillaDin, proyecto } from './fabricas.js';
+import { enesimo, enviarFalso, plantillaDeDin, proyecto } from './fabricas.js';
 
 afterEach(() => {
   cleanup();
@@ -21,7 +21,7 @@ const CAPAS: CapasMunicipio = { version: 1, municipio: 'BADAJOZ', generado: 'hoy
 const montar = (dins: readonly Din[], capas: readonly CapasMunicipio[] = []): ReturnType<typeof enviarFalso> => {
   const enviar = enviarFalso();
   render(
-    <Dins proyecto={proyecto({ dins })} enviar={enviar} medidor={medidorFijo} renderizar={renderizar} plantillaDin={plantillaDin} capas={capas} />,
+    <Dins proyecto={proyecto({ dins })} enviar={enviar} medidor={medidorFijo} renderizar={renderizar} plantillaDin={plantillaDeDin} guardarPlantilla={vi.fn()} capas={capas} />,
   );
   return enviar;
 };
@@ -102,14 +102,14 @@ describe('Dins', () => {
 
   it('la vista previa pone la plantilla original de fondo (y sin ella si no se puede abrir)', async () => {
     const { container } = render(
-      <Dins proyecto={proyecto({ dins: [din114680()] })} enviar={enviarFalso()} medidor={medidorFijo} renderizar={renderizar} plantillaDin={plantillaDin} capas={[]} />,
+      <Dins proyecto={proyecto({ dins: [din114680()] })} enviar={enviarFalso()} medidor={medidorFijo} renderizar={renderizar} plantillaDin={plantillaDeDin} guardarPlantilla={vi.fn()} capas={[]} />,
     );
     await waitFor(() => {
       expect(container.querySelector('image')?.getAttribute('href')).toBe('data:image/png;base64,UExBTlRJTExB');
     });
     cleanup();
     const sin = render(
-      <Dins proyecto={proyecto({ dins: [din114680()] })} enviar={enviarFalso()} medidor={medidorFijo} renderizar={() => Promise.reject(new Error('x'))} plantillaDin={plantillaDin} capas={[]} />,
+      <Dins proyecto={proyecto({ dins: [din114680()] })} enviar={enviarFalso()} medidor={medidorFijo} renderizar={() => Promise.reject(new Error('x'))} plantillaDin={plantillaDeDin} guardarPlantilla={vi.fn()} capas={[]} />,
     );
     await new Promise((r) => setTimeout(r, 20));
     expect(sin.container.querySelector('image')).toBeNull();

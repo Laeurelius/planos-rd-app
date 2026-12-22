@@ -1,9 +1,8 @@
 /** La hoja del DIN: la plantilla de fondo, lo rellenado y los textos libres, que se tocan y se arrastran. */
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { dibujarAlzado } from '../../din/alzado.js';
+import { datosEnHoja } from '../../din/hoja.js';
 import { HOJA } from '../../din/plantillas.js';
-import { rellenarHoja } from '../../din/relleno.js';
 import { cajaDeTexto, textoEn, textosAPrimitivas, type TextoDin } from '../../din/textos.js';
 import type { Din } from '../../din/tipos.js';
 import type { Punto } from '../../dominio/tipos.js';
@@ -11,11 +10,13 @@ import type { Medidor } from '../../pdf/primitivas.js';
 import { Ampliable } from '../Ampliable.js';
 import { aPuntoPdf } from '../plano/capas.js';
 import { PrimitivasSvg } from '../Svg.js';
+import type { Fondo } from './fondo.js';
 
 export interface PropsHoja {
   readonly din: Din;
   readonly medidor: Medidor;
-  readonly fondo: string | null;
+  /** La plantilla como imagen, con su tamaño en puntos; null mientras se abre. */
+  readonly fondo: Fondo | null;
   readonly seleccion: string | null;
   readonly alTocar: (p: Punto) => void;
   readonly alMover: (id: string, pos: Punto) => void;
@@ -28,7 +29,10 @@ interface Arrastre {
   readonly pos: Punto;
 }
 
-const punto = (e: MouseEvent): Punto => aPuntoPdf({ x: e.clientX, y: e.clientY }, (e.currentTarget as SVGSVGElement).getBoundingClientRect(), HOJA);
+type Tamano = Pick<Fondo, 'ancho' | 'alto'>;
+
+const punto = (e: MouseEvent, hoja: Tamano): Punto =>
+  aPuntoPdf({ x: e.clientX, y: e.clientY }, (e.currentTarget as SVGSVGElement).getBoundingClientRect(), hoja);
 
 /** Décimas de punto: de sobra para colocar un texto, y sin restos de las cuentas. */
 const redondo = (v: number): number => Math.round(v * 10) / 10;
@@ -45,7 +49,7 @@ interface UsoArrastre {
   readonly frenar: (e: TouchEvent) => void;
 }
 
-const useArrastre = ({ din, medidor, alMover }: PropsHoja): UsoArrastre => {
+const useArrastre = ({ din, medidor, alMover }: PropsHoja, hoja: Tamano): UsoArrastre => {
   /** También fuera del estado: los eventos del dedo llegan antes que el repintado. */
   const actual = useRef<Arrastre | null>(null);
   const [arrastre, setArrastre] = useState<Arrastre | null>(null);
@@ -56,14 +60,14 @@ const useArrastre = ({ din, medidor, alMover }: PropsHoja): UsoArrastre => {
   return {
     textos: din.textos.map((t) => (t.id === arrastre?.id ? { ...t, pos: arrastre.pos } : t)),
     empezar: (e): void => {
-      const p = punto(e);
+      const p = punto(e, hoja);
       const t = textoEn(p, din.textos, medidor);
       poner(t === null ? null : { id: t.id, desde: p, origen: t.pos, pos: t.pos });
     },
     seguir: (e): void => {
       const a = actual.current;
       if (a === null) return;
-      const p = punto(e);
+      const p = punto(e, hoja);
       poner({ ...a, pos: { x: redondo(a.origen.x + p.x - a.desde.x), y: redondo(a.origen.y + p.y - a.desde.y) } });
     },
     acabar: (): void => {
@@ -85,16 +89,17 @@ const Seleccion = ({ texto, medidor }: { readonly texto: TextoDin | undefined; r
 
 export const HojaDin = (props: PropsHoja): JSX.Element => {
   const { din, medidor, fondo, seleccion, alTocar } = props;
-  const arrastre = useArrastre(props);
+  const hoja: Tamano = fondo ?? HOJA;
+  const arrastre = useArrastre(props, hoja);
   return (
     <Ampliable>
       <svg
         class="hoja-din"
-        viewBox={`0 0 ${String(HOJA.ancho)} ${String(HOJA.alto)}`}
+        viewBox={`0 0 ${String(hoja.ancho)} ${String(hoja.alto)}`}
         role="img"
         aria-label="Vista previa del DIN"
         onClick={(e) => {
-          alTocar(punto(e));
+          alTocar(punto(e, hoja));
         }}
         onPointerDown={arrastre.empezar}
         onPointerMove={arrastre.seguir}
@@ -103,9 +108,9 @@ export const HojaDin = (props: PropsHoja): JSX.Element => {
         onPointerCancel={arrastre.acabar}
         onTouchMove={arrastre.frenar}
       >
-        <rect x={0} y={0} width={HOJA.ancho} height={HOJA.alto} fill="white" />
-        {fondo !== null && <image href={fondo} x={0} y={0} width={HOJA.ancho} height={HOJA.alto} />}
-        <PrimitivasSvg prims={[...rellenarHoja(din, medidor), ...dibujarAlzado(din, medidor)]} />
+        <rect x={0} y={0} width={hoja.ancho} height={hoja.alto} fill="white" />
+        {fondo !== null && <image href={fondo.url} x={0} y={0} width={hoja.ancho} height={hoja.alto} />}
+        <PrimitivasSvg prims={datosEnHoja(din, medidor)} />
         <g class="textos-libres">
           {arrastre.textos.map((t) => {
             const c = cajaDeTexto(t, medidor);

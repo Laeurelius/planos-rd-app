@@ -3,6 +3,7 @@
  * encima. Medidas en puntos, como se ve la hoja (A3 apaisada, origen arriba a la izquierda).
  */
 import type { Rect } from '../dominio/tipos.js';
+import type { Din } from './tipos.js';
 
 export type ModeloDin = 2 | 4;
 
@@ -11,6 +12,9 @@ export const HOJA = { ancho: 1191, alto: 842 } as const;
 
 /** Da los bytes del PDF original de la plantilla (van dentro de la app). */
 export type BytesPlantilla = (modelo: ModeloDin) => Promise<Uint8Array>;
+
+/** Da los bytes de la plantilla de un DIN: la que ha subido la brigada o la de la app. */
+export type PlantillaDeDin = (din: Din) => Promise<Uint8Array>;
 
 export interface VerticalPlantilla {
   /** x del eje de la vertical (centro de los registros). */

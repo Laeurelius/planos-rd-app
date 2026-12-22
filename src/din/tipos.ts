@@ -30,10 +30,20 @@ export interface Vertical {
   readonly cds: readonly number[] | null;
 }
 
+/** Plantilla vacía en PDF que ha subido la brigada (el PDF se guarda aparte, como los planos). */
+export interface PlantillaPropia {
+  readonly id: string;
+  readonly nombre: string;
+  /** Escribir encima los datos del edificio: solo cuadran si la hoja es como las de DIGI que trae la app. */
+  readonly relleno: boolean;
+}
+
 export interface Din {
   readonly id: string;
   /** Plantilla de DIGI que se rellena: la de 2 o la de 4 verticales. */
   readonly modelo: ModeloDin;
+  /** La plantilla subida, o null para usar la de la app. */
+  readonly plantilla: PlantillaPropia | null;
   /** riser: módulos en el RITI y CDs por planta. demanda: una HTTB en la planta baja. */
   readonly tipo: 'riser' | 'demanda';
   readonly calle: string;

@@ -161,6 +161,21 @@ describe('Plano', () => {
     expect(screen.getByText('200 %')).toBeTruthy();
   });
 
+  it('en el ordenador, Ctrl y la rueda del ratón amplían donde está el cursor; sin Ctrl se desplaza', async () => {
+    const { container } = render(<Plano {...props()} />);
+    await abierto();
+    const marco = container.querySelector('.marco-plano') ?? container;
+    /** El navegador simulado no guarda Ctrl ni el cursor en los eventos de rueda: se hace con uno de ratón. */
+    const rueda = (deltaY: number, ctrlKey: boolean): boolean =>
+      fireEvent(marco, Object.assign(new MouseEvent('wheel', { ctrlKey, clientX: 50, clientY: 50, cancelable: true }), { deltaY }));
+    expect(rueda(-100, false)).toBe(true);
+    expect(screen.getByText('100 %')).toBeTruthy();
+    expect(rueda(-100, true)).toBe(false);
+    expect(screen.getByText('125 %')).toBeTruthy();
+    rueda(100, true);
+    expect(screen.getByText('100 %')).toBeTruthy();
+  });
+
   it('avisa si el PDF no es una plantilla del encargado o no se puede abrir', async () => {
     const { unmount } = render(<Plano {...props({ renderizar: () => Promise.resolve({ ...H, ancho: 500 }) })} />);
     expect((await screen.findByRole('alert')).textContent).toBe(ERROR_PLANTILLA);

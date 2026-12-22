@@ -8,7 +8,7 @@ import { archivosDeEntrega, avisosEntrega, nombreAsBuilt } from '../../src/ui/en
 import { Entregar, type Compartir, type PropsEntregar } from '../../src/ui/entregar/Entregar.js';
 import { din114680 } from '../din/fabricas.js';
 import { tramo } from '../dominio/fabricas.js';
-import { enesimo, enviarFalso, plantillaDin, proyecto } from './fabricas.js';
+import { enesimo, enviarFalso, plantillaDeDin, proyecto } from './fabricas.js';
 
 let planoH: Uint8Array = new Uint8Array();
 
@@ -33,7 +33,7 @@ const props = (cambios: Partial<PropsEntregar> = {}): PropsEntregar => ({
   plano: planoH,
   guardar: vi.fn(),
   compartir: null,
-  plantillaDin,
+  plantillaDin: plantillaDeDin,
   ...cambios,
 });
 
@@ -46,8 +46,8 @@ describe('archivos de la entrega', () => {
   });
 
   it('genera el AS-BUILT (si hay plano) y un PDF por DIN', async () => {
-    expect(nombres(await archivosDeEntrega(conTodo, planoH, plantillaDin))).toEqual(['ASBUILT MONTIJOA1.2.pdf', '114680 (10 y 6).pdf']);
-    expect(nombres(await archivosDeEntrega(conTodo, null, plantillaDin))).toEqual(['114680 (10 y 6).pdf']);
+    expect(nombres(await archivosDeEntrega(conTodo, planoH, plantillaDeDin))).toEqual(['ASBUILT MONTIJOA1.2.pdf', '114680 (10 y 6).pdf']);
+    expect(nombres(await archivosDeEntrega(conTodo, null, plantillaDeDin))).toEqual(['114680 (10 y 6).pdf']);
   });
 
   it('reúne los avisos de la obra, del plano y de cada DIN', () => {

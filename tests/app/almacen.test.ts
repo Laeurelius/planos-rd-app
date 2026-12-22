@@ -36,6 +36,15 @@ describe('almacén del dispositivo', () => {
     expect(await almacen.leerPlano('pl')).toBeNull();
   });
 
+  it('al borrar un PON borra también las plantillas DIN subidas', async () => {
+    const almacen = await abrir();
+    await almacen.guardarPlano('din', new Uint8Array([1]));
+    const dins = [din114680({ plantilla: { id: 'din', nombre: 'x.pdf', relleno: false } }), din114680({ id: 'e' })];
+    await almacen.guardar({ ...proyectoNuevo('a', new Date(1000)), dins });
+    await almacen.borrar('a');
+    expect(await almacen.leerPlano('din')).toBeNull();
+  });
+
   it('falla si el navegador no deja abrir la base de datos', async () => {
     const rota = {
       open: () => {
@@ -76,11 +85,12 @@ describe('almacén del dispositivo', () => {
 
   it('los DIN guardados antes de elegir plantilla usan la de 2 verticales, o la de 4 si tienen más Risers', async () => {
     const almacen = await abrir();
-    const { modelo: _sin, textos: _tampoco, ...viejo } = din114680();
+    const { modelo: _sin, textos: _tampoco, plantilla: _ni, ...viejo } = din114680();
     const cuatro = { ...viejo, id: 'e', verticales: [...viejo.verticales, ...viejo.verticales] };
     await almacen.guardar({ ...proyectoNuevo('v', new Date(1000)), dins: [viejo, cuatro] as unknown as Din[] });
     expect((await almacen.listar())[0]?.dins.map((d) => d.modelo)).toEqual([2, 4]);
     expect((await almacen.listar())[0]?.dins.map((d) => d.textos)).toEqual([[], []]);
+    expect((await almacen.listar())[0]?.dins.map((d) => d.plantilla)).toEqual([null, null]);
   });
 
   it('guarda el diario de trabajo, lo cambia, lo lista por fecha y lo borra', async () => {

@@ -18,6 +18,7 @@ export const vertical = (cambios: Partial<Vertical> = {}): Vertical => ({
 export const din114680 = (cambios: Partial<Din> = {}): Din => ({
   id: 'd',
   modelo: 2,
+  plantilla: null,
   tipo: 'riser',
   calle: 'Avenida de Colón y Calle Greco',
   numeros: '10,6',

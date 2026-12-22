@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { nombreArchivoDin } from '../../din/calculos.js';
-import type { BytesPlantilla } from '../../din/plantillas.js';
+import type { PlantillaDeDin } from '../../din/plantillas.js';
 import { Avisos } from '../campos.js';
 import type { PropsPestana } from '../Datos.js';
 import { archivosDeEntrega, asBuilt, avisosEntrega, din, nombreAsBuilt, type Archivo } from './archivos.js';
@@ -13,8 +13,8 @@ export interface PropsEntregar extends PropsPestana {
   readonly guardar: (archivo: Archivo) => void;
   /** null si el navegador no sabe compartir archivos. */
   readonly compartir: Compartir | null;
-  /** Las plantillas DIN originales que se rellenan. */
-  readonly plantillaDin: BytesPlantilla;
+  /** La plantilla que se rellena en cada DIN. */
+  readonly plantillaDin: PlantillaDeDin;
 }
 
 /** El usuario cerró el menú de compartir: no es un fallo. */

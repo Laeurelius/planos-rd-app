@@ -8,6 +8,8 @@ import { textoEn, textoNuevo, type TextoDin } from '../../din/textos.js';
 import type { Din } from '../../din/tipos.js';
 import type { Punto } from '../../dominio/tipos.js';
 import type { Medidor } from '../../pdf/primitivas.js';
+import { useAtajos } from './atajos.js';
+import type { Fondo } from './fondo.js';
 import { HojaDin } from './HojaDin.js';
 import { PanelTexto } from './PanelTexto.js';
 
@@ -18,7 +20,7 @@ interface Props {
   readonly din: Din;
   readonly enviar: (accion: Accion) => void;
   readonly medidor: Medidor;
-  readonly fondo: string | null;
+  readonly fondo: Fondo | null;
 }
 
 const DESPLAZAMIENTO_COPIA = 10;
@@ -120,6 +122,23 @@ export const EditorHoja = ({ din, enviar, medidor, fondo }: Props): JSX.Element 
     mandar(r.valor);
   };
   const elegido = din.textos.find((t) => t.id === seleccion);
+  const borrar = (): void => {
+    if (elegido === undefined) return;
+    poner(din.textos.filter((t) => t.id !== elegido.id));
+    setSeleccion(null);
+  };
+  useAtajos({
+    deshacer: () => {
+      volver(deshacer);
+    },
+    rehacer: () => {
+      volver(rehacer);
+    },
+    borrar,
+    soltar: () => {
+      setSeleccion(null);
+    },
+  });
   return (
     <div class="editor-hoja">
       <BarraDin modo={modo} elegir={setModo} historial={historial} volver={volver} />
@@ -131,10 +150,7 @@ export const EditorHoja = ({ din, enviar, medidor, fondo }: Props): JSX.Element 
           duplicar={() => {
             anadir({ ...elegido, id: nuevoId(), pos: { x: elegido.pos.x + DESPLAZAMIENTO_COPIA, y: elegido.pos.y + DESPLAZAMIENTO_COPIA } });
           }}
-          borrar={() => {
-            poner(din.textos.filter((t) => t.id !== elegido.id));
-            setSeleccion(null);
-          }}
+          borrar={borrar}
         />
       )}
       <HojaDin

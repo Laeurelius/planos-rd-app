@@ -26,7 +26,7 @@ export const useGuardado = <T,>(valor: T, guardar: (v: T) => Promise<void>): Est
 
 const texto = (e: EstadoGuardado): string => {
   if (e.tipo === 'error') return `⚠ No se ha podido guardar: ${e.motivo}`;
-  return e.tipo === 'guardado' ? '✓ Guardado en el móvil' : 'Guardando…';
+  return e.tipo === 'guardado' ? '✓ Guardado en este dispositivo' : 'Guardando…';
 };
 
 export const AvisoGuardado = ({ estado }: { readonly estado: EstadoGuardado }): JSX.Element => (

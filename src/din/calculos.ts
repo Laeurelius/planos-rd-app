@@ -106,12 +106,15 @@ const avisosPlantilla = (din: Din): string[] => {
   ];
 };
 
-export const avisosDin = (din: Din): string[] => [
-  ...avisosPlantilla(din),
-  ...(din.cto.trim() === '' ? ['Falta el código de la CTO'] : []),
-  ...(din.tipo === 'demanda'
-    ? din.metrosDemanda <= 0
-      ? ['Faltan los metros de la acometida']
-      : []
-    : din.verticales.flatMap(avisosVertical)),
-];
+/** Si la app escribe los datos del edificio en la hoja (en una plantilla subida, solo si se pide). */
+export const rellenaDatos = (din: Din): boolean => din.plantilla?.relleno ?? true;
+
+const avisosEdificio = (din: Din): string[] => {
+  if (din.tipo === 'riser') return din.verticales.flatMap(avisosVertical);
+  return din.metrosDemanda <= 0 ? ['Faltan los metros de la acometida'] : [];
+};
+
+export const avisosDin = (din: Din): string[] => {
+  const cto = din.cto.trim() === '' ? ['Falta el código de la CTO'] : [];
+  return rellenaDatos(din) ? [...avisosPlantilla(din), ...cto, ...avisosEdificio(din)] : cto;
+};
